@@ -3,6 +3,9 @@ import "./globals.css";
 import { scriptTemaSite } from "@/components/public/temaSiteScript";
 import { Inter, Poppins } from "next/font/google";
 import { lerConfigSite } from "@/lib/site";
+import { fonteDe, scriptPreviaSite, visualDe } from "@/lib/modelosSite";
+import { catalogoCompleto } from "@/lib/modelosExtras";
+import { lerConfigModelos } from "@/lib/configModelos";
 
 // Mesmo padrão do site p2pcorp: títulos em Poppins, texto em Inter; tema
 // claro/escuro seguindo o aparelho (aplicado antes de pintar).
@@ -27,9 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 // Padrão ESCURO (dono, 11/11/2026) ou o "Tema do site" da Configuração; a escolha do visitante (sol/lua) vale só no navegador dele.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await lerConfigSite();
+  // visual e fontes do /admin → Modelos e fontes (padrão = o visual PRÓPRIO do site; lib/configModelos.ts + lib/modelosExtras.ts)
+  const [m, cat] = await Promise.all([lerConfigModelos(), catalogoCompleto()]);
   return (
     <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} data-tema={c.tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: scriptTemaSite(c.tema) }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: scriptTemaSite(c.tema) }} /><script dangerouslySetInnerHTML={{ __html: scriptPreviaSite(cat.visuais, cat.fontes, visualDe(m.escolha.visualSite, cat.visuais).id, fonteDe(m.escolha.fonteSite, cat.fontes)?.id || "") }} /></head>
       <body><div className="tema">{children}</div></body>
     </html>
   );
