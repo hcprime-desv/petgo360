@@ -58,3 +58,12 @@ Logos: `python scripts/gerar-marca.py petgo360` (raiz do core360) gera em
 não confere tipos (`typescript.ignoreBuildErrors`, erro falso de React 18×19
 no monorepo); tipos pelo `pnpm typecheck`. Publicação: repositório próprio
 (`bash scripts/publicar-site.sh petgo <url> "msg" --enviar` na raiz).
+
+## Layouts, visual e fontes (white-label, dono 01/12/2026)
+/admin → Modelos e fontes. LAYOUT DO SITE (`lib/layoutsHome.ts`, campo `layout_home` da `configuracoes_site`) vale em todas as
+páginas públicas: Clássico, App em destaque, Serviços e Comunidade usam o topo de sempre; Menu lateral, Tela dividida e Mosaico
+têm a navegação própria (`components/MolduraSite.tsx`, que o `app/(public)/layout.tsx` usa). Página inicial de cada um =
+`components/home/LayoutsPetgo.tsx` com os blocos de `components/home/Blocos.tsx` (as âncoras do menu ficam em todos). Estilos
+`app/modelos.css` (molduras = as do Portal 181 + pg-*). Visual padrão = "Padrão Pets". Capturas em `documentacao/modelos-site/`.
+Rodar o dev SEMPRE pelo PowerShell a partir de `D:\…` (pelo Git Bash, com `d:` minúsculo, o Next carrega duas vezes e dá
+"invariant expected layout router to be mounted").

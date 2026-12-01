@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./modelos.css";
 import { scriptTemaSite } from "@/components/public/temaSiteScript";
 import { Inter, Poppins } from "next/font/google";
 import { lerConfigSite } from "@/lib/site";

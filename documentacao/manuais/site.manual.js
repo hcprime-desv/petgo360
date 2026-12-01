@@ -87,5 +87,24 @@ module.exports = {
         { img: [I("08-admin-painel-claro.png"), "O mesmo painel no tema claro"] },
       ],
     },
+    {
+      titulo: "Layout, visual e fontes do site (sem programação)",
+      intro: "No /admin → Configurações → **Modelos e fontes** a equipe muda a cara do site inteiro na hora, sem nova versão: o **layout** (como o site é organizado e o menu), o **visual** (cores, cantos, cartões) e as **fontes**. O padrão é o próprio do PetGo360 (**Padrão Pets**) — nada muda até alguém escolher outro.",
+      blocos: [
+        { tabela: { colunas: ["Layout", "Como fica"], linhas: [
+          ["Clássico", "O de hoje: banner com os botões, como funciona, módulos, veterinários, denúncia e baixar o app."],
+          ["App em destaque", "O celular com o app em destaque e os botões das lojas no topo."],
+          ["Serviços", "Módulos e preços logo no começo, grátis × assinante lado a lado e os serviços dos parceiros."],
+          ["Comunidade", "Pets perdidos, Pet Denúncia, Guia Pet e ONGs em destaque."],
+          ["Menu lateral", "Menu fixo à esquerda em todas as páginas, com cara de aplicativo."],
+          ["Tela dividida", "Metade da tela fixa com o celular e a chamada para baixar; a outra metade rola."],
+          ["Mosaico", "Sem banner: blocos de tamanhos diferentes (baixar, QR Code, vacinas, perdidos, denúncia…)."]] } },
+        { img: ["../modelos-site/manual-app.jpg", "Layout App em destaque"], larga: true },
+        { img: ["../modelos-site/manual-lateral.jpg", "Layout Menu lateral (o menu fica à esquerda em todas as páginas)"], larga: true },
+        { img: ["../modelos-site/manual-mosaico.jpg", "Layout Mosaico"], larga: true },
+        { passos: ["Abra **Modelos e fontes** no menu do /admin.", "Clique no cartão do layout, do visual e da fonte que quiser — **👁 Ver no site** abre a prévia em outra aba, com o conteúdo de verdade (nada é salvo; o aviso **Sair da prévia** volta ao que está no ar).", "Confira em **Ver a combinação** e clique em **Salvar**: o site muda na hora."] },
+        { lista: ["**Visual**: o Padrão Pets, o **Padrão Global** (o visual da P2P Corp) e os modelos por categoria. Marque **Usar também as cores do modelo** para trazer as cores e o tema dele.", "**Carregar visual ou fonte**: a sua equipe de design envia o CSS (sobre as classes do site), a imagem do cartão e as fontes (Google Fonts ou arquivos .woff2/.ttf). Fica só neste site. HTML e JavaScript não são aceitos.", "Os modelos do **catálogo da P2P Corp** aparecem com o selo “Catálogo P2P”; os carregados aqui, com “Deste site” (e a lixeira para excluir)."] },
+      ],
+    },
   ],
 };

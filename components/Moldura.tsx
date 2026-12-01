@@ -9,8 +9,8 @@ import Avisos from "./site/Avisos";
 import { useConfigSite } from "@/lib/siteAoVivo";
 import type { ConfigSite } from "@/lib/site";
 
-type ItemMenu = { href: string; rotulo: string; filhos?: { href: string; rotulo: string }[] };
-const LINKS: ItemMenu[] = [
+export type ItemMenu = { href: string; rotulo: string; filhos?: { href: string; rotulo: string }[] };
+export const LINKS: ItemMenu[] = [
   { href: "/#inicio", rotulo: "Início" },
   { href: "/#como-funciona", rotulo: "Como funciona" },
   { href: "/#modulos", rotulo: "Módulos e serviços" },
@@ -28,7 +28,7 @@ const LINKS: ItemMenu[] = [
   { href: "/admin", rotulo: "Admin" },
 ];
 
-function Logo({ branco = false }: { branco?: boolean }) {
+export function Logo({ branco = false }: { branco?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={branco ? "/images/logo-petgo360-branco.png" : "/images/logo-petgo360.png"} alt="PetGo360" />;
 }
