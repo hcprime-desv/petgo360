@@ -1,5 +1,5 @@
 "use client";
-// GERADO por "npm run sync:app" no painel PetGo360 a partir de shared/centralDenuncia/Conversa.tsx — NÃO EDITAR AQUI.
+// GERADO por "npm run sync:app" no painel PetGo360 a partir de packages/components/src/petDenuncia/Conversa.tsx (core360) — NÃO EDITAR AQUI.
 // CONVERSA PELO PROTOCOLO (dono, 18/11/2026): a central/PUC fala com o denunciante SEM saber quem é. Tudo o que o chat dos
 // sites tem: texto, foto, vídeo, ÁUDIO gravado na hora, documento e LOCALIZAÇÃO (a minha, a da denúncia ou um link do mapa).
 // O denunciante vê e responde no app (Acompanhar), no site (/denuncia → Acompanhar) e no WhatsApp (consulta pelo protocolo).

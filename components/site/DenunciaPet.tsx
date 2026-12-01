@@ -1,6 +1,6 @@
 "use client";
 
-// DISQUE DENÚNCIA PET no site (12/11/2026) — denúncia ANÔNIMA de maus-tratos a animais, serviço de utilidade pública.
+// PET DENÚNCIA no site (12/11/2026) — denúncia ANÔNIMA de maus-tratos a animais, serviço de utilidade pública.
 // Grava em `denuncias_pet` SEM nenhum dado de quem denuncia (só o protocolo volta). Estado e município são obrigatórios: é por
 // eles que a central encaminha ao órgão competente. Quem pode usar é decisão da plataforma (painel: livre ou só assinantes) —
 // "só assinantes" esconde o formulário e indica o app. Regras em lib/compartilhado/denunciaPet.ts (cópia do painel).
@@ -168,7 +168,7 @@ function Acompanhar() {
   const consultar = async (valor = texto) => {
     const p = lerProtocolo(valor);
     setDen(null);
-    if (!p) { setRes("Digite o protocolo (ex.: DP2026-ABC123)."); return; }
+    if (!p) { setRes("Digite o protocolo (ex.: 20261124.143205-483)."); return; }
     try {
       const [d] = await filtrarOnce(COLECOES_DENUNCIA.denuncias, "protocolo", p);
       setRes(d ? `${p}: ${situacaoParaCidadao(d)}` : "Protocolo não encontrado.");
@@ -179,7 +179,7 @@ function Acompanhar() {
     <div className="dp-acompanhar">
       <h3><Search size={18} /> Acompanhar</h3>
       <div style={{ display: "flex", gap: 8 }}>
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="DP2026-ABC123" aria-label="Protocolo" style={{ flex: 1 }} />
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="20261124.143205-483" aria-label="Protocolo" style={{ flex: 1 }} />
         <button type="button" className="btn btn-primary" onClick={() => consultar()}>Consultar</button>
       </div>
       {meus.length && !den ? <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>{meus.slice(0, 5).map((p) => <button key={p} type="button" className="btn btn-outline" style={{ padding: "4px 10px", fontSize: 12.5 }} onClick={() => { setTexto(p); void consultar(p); }}>{p}</button>)}</div> : null}

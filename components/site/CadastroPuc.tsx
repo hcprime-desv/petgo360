@@ -1,6 +1,6 @@
 "use client";
 // CADASTRO DE ONG OU PROTETOR (dono, 18/11/2026) — /denuncia/ponto. Vai para `pucs_pedidos` aguardando a APROVAÇÃO da central
-// do PetGo360 (painel → Disque Denúncia Pet → Cadastros e acessos dos pontos). A senha vai só cifrada (PBKDF2) e vira o login
+// do PetGo360 (painel → Pet Denúncia → Cadastros e acessos dos pontos). A senha vai só cifrada (PBKDF2) e vira o login
 // do portal (/denuncia/central) quando aprovado.
 import { useState } from "react";
 import Link from "next/link";

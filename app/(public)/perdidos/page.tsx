@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PerdidosPage() {
   return (
     <>
-      <section className="pagina-cab">
+      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/perdidos.jpg')" }}>
         <div className="container">
           <span className="eyebrow">Grátis para todos</span>
           <h1>Pets perdidos e encontrados</h1>

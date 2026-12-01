@@ -93,7 +93,7 @@ export function Footer({ config }: { config: ConfigSite }) {
             <Link href="/parceiro">Portal do Parceiro</Link>
             <Link href="/guia">Guia Pet (veterinários, pet shops…)</Link>
             <Link href="/perdidos">Pets perdidos e encontrados</Link>
-            <Link href="/denuncia">Disque Denúncia Pet (maus-tratos)</Link>
+            <Link href="/denuncia">Pet Denúncia (maus-tratos)</Link>
             <Link href="/#contato">Contato</Link>
             {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
             {c.whatsapp && <a href={`https://wa.me/55${c.whatsapp.replace(/\D/g, "").replace(/^55/, "")}`} target="_blank" rel="noreferrer">WhatsApp {c.whatsapp}</a>}

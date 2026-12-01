@@ -31,7 +31,7 @@ export default async function PaginaPage({ params }: { params: Promise<{ slug: s
   if (!p) notFound();
   return (
     <>
-      <section className="pagina-cab"><div className="container"><div className="eyebrow">PetGo360</div><h1>{p.titulo}</h1></div></section>
+      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/legal.jpg')" }}><div className="container"><div className="eyebrow">PetGo360</div><h1>{p.titulo}</h1></div></section>
       <section className="section pagina-corpo"><div className="container estreito"><div className="markdown-body"><Markdown>{p.conteudo}</Markdown></div></div></section>
     </>
   );

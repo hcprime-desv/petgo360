@@ -1,5 +1,5 @@
 "use client";
-// GERADO por "npm run sync:app" no painel PetGo360 a partir de shared/centralDenuncia/CentralDenuncias.tsx — NÃO EDITAR AQUI.
+// GERADO por "npm run sync:app" no painel PetGo360 a partir de packages/components/src/petDenuncia/CentralDenuncias.tsx (core360) — NÃO EDITAR AQUI.
 // CENTRAL DE DENÚNCIAS — layout escolhido pelo dono (18/11/2026, documentacao/modelos-denuncia/modelo-6): indicadores no topo,
 // fila em cartões à esquerda, atendimento no centro (etapas, abas, relato com fotos e a CONVERSA pelo protocolo) e, à direita,
 // local, destinos, trâmite e o alerta de prazo. Serve à central do PetGo (puc = null: todas as denúncias) e a cada PUC (só as
@@ -8,10 +8,11 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import type { FonteCentral } from "./fonte";
 import { Conversa } from "./Conversa";
 import { Encaminhar } from "./Encaminhar";
+import { NovaDenuncia, abrirRegistroDenuncia } from "./NovaDenuncia";
 import { CSS_CENTRAL } from "./estilo";
 import {
   COLECOES_DENUNCIA, ETAPAS_DENUNCIA, ROTULOS_ETAPA, ROTULOS_TIPO_PUC, avancarTramite, etapaDaDenuncia, linhasDocumento, nomeUf,
-  rotuloEspecieDenuncia, rotuloTipoDenuncia, tipoPuc, type EtapaDenuncia,
+  rotuloEspecieDenuncia, rotuloTipoDenuncia, tipoPuc, recebidaPor, ROTULOS_CANAL, type EtapaDenuncia, type CanalRegistro,
 } from "@/lib/compartilhado/denunciaPet";
 
 const C = COLECOES_DENUNCIA;
@@ -25,13 +26,19 @@ const quando = (ms: any) => {
   const d = Math.round(h / 24); return d === 1 ? "ontem" : `${d} dias`;
 };
 const dataHora = (ms: any) => (Number(ms) ? new Date(Number(ms)).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+const mmss = (s = 0) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const ICONE_CANAL: Record<string, string> = { telefone: "📞", presencial: "🧍", oficio: "📄", email: "✉️", privado: "💬" };
 const urgente = (d: any) => d?.frequencia === "agora" || ["agressao", "envenenamento", "ferido_sem_socorro"].includes(d?.tipo);
 
 /** `desconto` = quanto da altura da janela fica FORA da central (topo do site/painel, linhas acima) — a fila, o atendimento e o
  *  lado direito ocupam o resto, cada um com a própria rolagem. */
 // TOPO (dono, 18/11/2026): sem as linhas de título/usuário (tomavam espaço) — ao lado dos indicadores ficam EXPANDIR (tela cheia),
 // quem está logado (no 👤) e FECHAR (`aoFechar`: sair da central no site / voltar ao início no painel).
-export default function CentralDenuncias({ fonte, tema = "auto", titulo, desconto = 250, usuario, aoFechar }: { fonte: FonteCentral; tema?: "claro" | "escuro" | "auto"; titulo?: string; desconto?: number; usuario?: string; aoFechar?: () => void }) {
+// `acoes` (opcional): botões do PRODUTO na denúncia aberta (ex.: Argos360 "Registrar ocorrência").
+// `registro` (23/11/2026): a central REGISTRA denúncias (ligação, presencial, ofício, e-mail, recebida no privado) — botão "+".
+// `ligacao`: o telefone (SIP) do painel — tocando aparece "Atender"; atendida, o PROTOCOLO abre na hora (canal "telefone").
+export type LigacaoCentral = { tocando: boolean; numero?: string; emChamada: boolean; duracao?: number; atender: () => void; desligar: () => void; atendidaEm?: number | null };
+export default function CentralDenuncias({ fonte, tema = "auto", titulo, desconto = 250, usuario, aoFechar, acoes, registro, ligacao }: { fonte: FonteCentral; tema?: "claro" | "escuro" | "auto"; titulo?: string; desconto?: number; usuario?: string; aoFechar?: () => void; acoes?: (denuncia: any) => React.ReactNode; registro?: { canais: readonly CanalRegistro[]; ufPadrao?: string; municipioPadrao?: string }; ligacao?: LigacaoCentral | null }) {
   const puc = fonte.puc;
   const [denuncias, setDenuncias] = useState<any[] | null>(null);
   const [tramites, setTramites] = useState<any[]>([]);
@@ -84,6 +91,21 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
   useEffect(() => { if (modo !== "celular" && aba === "relato") setAba("atendimento"); if (modo !== "celular" && aba === "denunciante") setAba("atendimento"); }, [modo]); // eslint-disable-line
   const [encaminhar, setEncaminhar] = useState(false);
   const [aviso, setAviso] = useState("");
+  // REGISTRO pela central: protocolo aberto (denúncia "em_registro") enquanto o atendente preenche
+  const [aberta, setAberta] = useState<Awaited<ReturnType<typeof abrirRegistroDenuncia>> | null>(null);
+  const [menuNovo, setMenuNovo] = useState(false);
+  const novaDenuncia = async (canal: CanalRegistro) => {
+    setMenuNovo(false);
+    try { setAberta(await abrirRegistroDenuncia(fonte, canal)); } catch (e: any) { setAviso(`Não foi possível abrir o protocolo: ${e?.message || e}`); }
+  };
+  // ligação ATENDIDA → protocolo na hora (uma vez por ligação)
+  const ultimaLigacao = useRef<number | null>(null);
+  useEffect(() => {
+    const em = ligacao?.atendidaEm ?? null;
+    if (!em || ultimaLigacao.current === em || !registro) return;
+    ultimaLigacao.current = em;
+    if (!aberta) void novaDenuncia("telefone");
+  }, [ligacao?.atendidaEm]); // eslint-disable-line react-hooks/exhaustive-deps
   const [escuro, setEscuro] = useState(tema === "escuro");
 
   // tema: o do painel (html[data-theme-mode="dark"]) ou o do site (data-tema="escuro")
@@ -118,7 +140,7 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
   const etapa = (d: any): EtapaDenuncia => { const t = meuTramite(d); return t ? (t.status as EtapaDenuncia) : etapaDaDenuncia(d); };
   const lista = useMemo(() => {
     const q = busca.trim().toLowerCase();
-    return (denuncias ?? []).filter((d) => d.status !== "recusada")
+    return (denuncias ?? []).filter((d) => d.status !== "recusada" && d.status !== "cancelada")
       .filter((d) => filtro === "todas" || etapa(d) === filtro)
       .filter((d) => !q || [d.protocolo, d.bairro, d.municipio, d.descricao, rotuloTipoDenuncia(d.tipo)].join(" ").toLowerCase().includes(q))
       .sort((a, b) => Number(b.recebida_em ?? 0) - Number(a.recebida_em ?? 0));
@@ -166,7 +188,7 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
     const w = window.open("", "_blank"); if (!w) return;
     const esc = (s: any) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
     w.document.write(`<html><head><meta charset="utf-8"><title>Denúncia ${esc(d.protocolo)}</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#1a1a1f}td{padding:5px 12px 5px 0;vertical-align:top}td:first-child{color:#666;white-space:nowrap}img{max-width:220px;margin:6px 6px 0 0;border-radius:8px}.s{color:#b42828;font-size:12px;margin-top:18px}</style></head><body>
-      <h2>Disque Denúncia Pet — ${esc(d.protocolo)}</h2><table>${linhasDocumento(d).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+      <h2>Pet Denúncia — ${esc(d.protocolo)}</h2><table>${linhasDocumento(d).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
       <div>${(d.fotos ?? []).map((f: string) => `<img src="${esc(f)}">`).join("")}</div><p class="s">DENÚNCIA ANÔNIMA — a identidade do denunciante não é registrada. Uso exclusivo do destinatário.</p>
       <script>setTimeout(()=>print(),600)</script></body></html>`);
     w.document.close();
@@ -248,10 +270,30 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
       </div>
       <div className="cdp-topo-acoes">
         <button type="button" className="cdp-icone" onClick={alternarCheia} title={cheia ? "Sair da tela cheia (Esc)" : "Expandir (tela cheia)"} aria-label="Expandir">{cheia ? "🗗" : "⛶"}</button>
-        <span className="cdp-icone cdp-quem" title={`${usuario ? usuario + " · " : ""}${titulo ?? "Central"} · ${puc ? `${ROTULOS_TIPO_PUC[tipoPuc(puc)]}: ${puc.nome}` : "Central PetGo (todas as denúncias)"}`}>👤</span>
+        {registro ? (
+          <span style={{ position: "relative" }}>
+            <button type="button" className="cdp-icone" onClick={() => setMenuNovo((v) => !v)} title="Nova denúncia (ligação, presencial, ofício, e-mail, recebida no privado)" aria-label="Nova denúncia">＋</button>
+            {menuNovo ? (
+              <div className="cdp-menu cdp-menu-novo">
+                {registro.canais.map((c) => <button key={c} onClick={() => void novaDenuncia(c)}>{ICONE_CANAL[c] ?? "•"} {ROTULOS_CANAL[c]}</button>)}
+              </div>
+            ) : null}
+          </span>
+        ) : null}
+        <span className="cdp-icone cdp-quem" title={`${usuario ? usuario + " · " : ""}${titulo ?? "Central"} · ${puc ? `${ROTULOS_TIPO_PUC[tipoPuc(puc)]}: ${puc.nome}` : `${fonte.nomeCentral ?? "Central PetGo"} (todas as denúncias)`}`}>👤</span>
         {aoFechar ? <button type="button" className="cdp-icone cdp-fechar" onClick={fechar} title="Fechar a central" aria-label="Fechar">✕</button> : null}
       </div>
       </div>
+
+      {ligacao && (ligacao.tocando || ligacao.emChamada) ? (
+        <div className={`cdp-ligacao ${ligacao.tocando ? "tocando" : ""}`}>
+          <span>📞 {ligacao.tocando ? "Ligação recebida" : "Em ligação"}{ligacao.numero ? ` · ${ligacao.numero}` : ""}{ligacao.emChamada && ligacao.duracao != null ? ` · ${mmss(ligacao.duracao)}` : ""}</span>
+          <span className="cdp-sub" style={{ flex: 1 }}>{ligacao.tocando ? "Ao atender, o protocolo da denúncia abre na hora." : aberta ? `Protocolo ${aberta.protocolo} aberto.` : ""}</span>
+          {ligacao.tocando ? <button className="cdp-btn cdp-btn-ok" onClick={ligacao.atender}>Atender</button> : null}
+          <button className="cdp-btn" onClick={ligacao.desligar}>{ligacao.tocando ? "Recusar" : "Encerrar"}</button>
+          {ligacao.emChamada && !aberta && registro ? <button className="cdp-btn cdp-btn-p" onClick={() => void novaDenuncia("telefone")}>Abrir protocolo</button> : null}
+        </div>
+      ) : null}
 
       <div ref={corpoRef} className="cdp-corpo" style={!celular && alturaCorpo ? { height: alturaCorpo } : undefined}>
         {/* ── FILA ── */}
@@ -270,10 +312,10 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
               const e = etapa(x);
               return (
                 <button key={x.id} className={`cdp-cartao ${String(x.id) === idSel ? "sel" : ""}`} style={{ borderLeftColor: urgente(x) ? "#EA534A" : e === "concluida" ? "#94A3B8" : "#F59E0B" }} onClick={() => { setIdSel(String(x.id)); setAba("atendimento"); setAviso(""); setVerDetalhe(true); setMenuMais(false); }}>
-                  <div className="cdp-linha"><b>{rotuloTipoDenuncia(x.tipo).split(" /")[0]}</b><span className="cdp-sub">{quando(x.recebida_em)}</span></div>
-                  <div className="cdp-sub cdp-corta">{x.descricao}</div>
-                  <div className="cdp-linha"><span className="cdp-sub">📍 {x.bairro ? `${x.bairro}, ` : ""}{x.municipio}/{x.uf}</span>
-                    <span className="cdp-pill" style={{ background: COR_ETAPA[e] + "22", color: COR_ETAPA[e] }}>{ROTULOS_ETAPA[e] === "Recebida" ? "Nova" : ROTULOS_ETAPA[e]}</span></div>
+                  <div className="cdp-linha"><b>{x.status === "em_registro" ? `${x.protocolo} · ${ROTULOS_CANAL[x.canal as CanalRegistro] ?? "Central"}` : rotuloTipoDenuncia(x.tipo).split(" /")[0]}</b><span className="cdp-sub">{quando(x.recebida_em)}</span></div>
+                  <div className="cdp-sub cdp-corta">{x.status === "em_registro" ? `Sendo registrada${x.registrada_por ? ` por ${x.registrada_por}` : ""}…` : x.descricao}</div>
+                  <div className="cdp-linha"><span className="cdp-sub">{x.municipio ? `📍 ${x.bairro ? `${x.bairro}, ` : ""}${x.municipio}/${x.uf}` : ""}</span>
+                    <span className="cdp-pill" style={{ background: COR_ETAPA[e] + "22", color: COR_ETAPA[e] }}>{x.status === "em_registro" ? "Em registro" : ROTULOS_ETAPA[e] === "Recebida" ? "Nova" : ROTULOS_ETAPA[e]}</span></div>
                 </button>
               );
             })}
@@ -287,7 +329,7 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
               <div className="cdp-linha cdp-cab" style={{ alignItems: "flex-start", gap: 10 }}>
                 {celular ? <button className="cdp-icone" style={{ width: 34, height: 34 }} onClick={() => { setVerDetalhe(false); setMenuMais(false); }} aria-label="Voltar para a fila">‹</button> : null}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="cdp-fraco">{d.protocolo} · recebida {d.canal === "whatsapp" ? "pelo WhatsApp" : d.canal === "site" ? "pelo site" : "pelo app"} {quando(d.recebida_em)}{(tr?.assumido_por || d.assumido_por) ? ` · com ${tr?.assumido_por || d.assumido_por}` : ""}</div>
+                  <div className="cdp-fraco">{d.protocolo} · recebida {recebidaPor(d.canal)} {quando(d.recebida_em)}{d.registrada_por ? ` · registrada por ${d.registrada_por}` : ""}{(tr?.assumido_por || d.assumido_por) ? ` · com ${tr?.assumido_por || d.assumido_por}` : ""}</div>
                   <h1 className="cdp-h1">{rotuloTipoDenuncia(d.tipo).split(" /")[0]} — {d.bairro ? `${d.bairro}, ` : ""}{d.municipio}/{d.uf}</h1>
                 </div>
                 {celular ? (
@@ -307,6 +349,7 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
                 ) : <div className="cdp-acoes">
                   {modo === "medio" ? <button className="cdp-btn" onClick={() => setLadoAberto(true)} title="Local, histórico do denunciante, destinos e trâmite">☰ Detalhes</button> : null}
                   <button className="cdp-btn" onClick={imprimir}>🖨 PDF</button>
+                  {acoes?.(d)}
                   {et !== "concluida" ? <button className="cdp-btn cdp-btn-suave" onClick={assumir}>✓ Assumir</button> : null}
                   {et !== "concluida" ? <button className="cdp-btn cdp-btn-p" onClick={() => setEncaminhar(true)}>➜ Encaminhar</button> : null}
                   {et !== "concluida" ? <button className="cdp-btn cdp-btn-ok" onClick={() => concluir(false)}>Concluir</button> : null}
@@ -379,6 +422,9 @@ export default function CentralDenuncias({ fonte, tema = "auto", titulo, descont
         </div>
       ) : null}
 
+      {aberta ? <NovaDenuncia fonte={fonte} aberta={aberta} ufPadrao={registro?.ufPadrao} municipioPadrao={registro?.municipioPadrao}
+        ligacao={ligacao ? { emChamada: ligacao.emChamada, duracao: ligacao.duracao, numero: ligacao.numero, desligar: ligacao.desligar } : null}
+        aoFechar={(msg, id) => { setAberta(null); if (msg) setAviso(msg); if (id) { setIdSel(id); setAba("atendimento"); } }} /> : null}
       {encaminhar && d ? <Encaminhar fonte={fonte} denuncia={d} pucs={pucs} jaTem={tramitesDen.map((t) => String(t.id_orgaos_denuncia))} meuTramite={tr}
         aoFechar={(msg) => { setEncaminhar(false); if (msg) { setAviso(msg); void marcarResposta(); } }} /> : null}
     </div>
@@ -393,7 +439,7 @@ function Mapa({ d, altura }: { d: any; altura: number }) {
 
 type Evento = { em: number; quem: string; texto: string; cor: string };
 function historicoDe(d: any, tramites: any[]): Evento[] {
-  const ev: Evento[] = [{ em: Number(d.recebida_em), quem: "Recebida", texto: `pelo ${d.canal === "whatsapp" ? "WhatsApp" : d.canal === "site" ? "site" : "app"}${(d.destinos_escolhidos ?? []).length ? " · com destino escolhido" : ""}`, cor: "#06B197" }];
+  const ev: Evento[] = [{ em: Number(d.recebida_em), quem: "Recebida", texto: `${recebidaPor(d.canal)}${(d.destinos_escolhidos ?? []).length ? " · com destino escolhido" : ""}`, cor: "#06B197" }];
   for (const t of tramites) for (const h of t.historico ?? []) ev.push({ em: Number(h.em), quem: ROTULOS_ETAPA[h.status as EtapaDenuncia] ?? h.status, texto: `${t.puc_nome}${h.texto ? ` — ${h.texto}` : ""}`, cor: COR_ETAPA[h.status as EtapaDenuncia] ?? "#94A3B8" });
   if (d.encerrada_em) ev.push({ em: Number(d.encerrada_em), quem: d.status === "descartada" ? "Descartada" : "Concluída", texto: d.observacoes_central || "pela central", cor: "#06B197" });
   return ev.filter((e) => e.em).sort((a, b) => a.em - b.em);

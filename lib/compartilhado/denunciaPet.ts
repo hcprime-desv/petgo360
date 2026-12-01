@@ -1,7 +1,9 @@
 // GERADO por "npm run sync:app" no painel (projetos/petGo360) para o site público (site/petGo), a partir de
 // shared/compartilhado/denunciaPet.ts — NÃO EDITAR AQUI: altere no painel e sincronize.
 
-// DISQUE DENÚNCIA PET (dono, 12/11/2026) — denúncia ANÔNIMA de maus-tratos a animais, serviço GRATUITO de utilidade pública,
+// MÓDULO COMUM do PET DENÚNCIA (23/11/2026): fonte única das regras — PetGo360 (painel, app, site pelo sync:app, back-end petall360)
+// e Argos360 (delegacia de proteção animal). O que muda por produto entra por configuração, nunca por if (produto).
+// PET DENÚNCIA (dono, 12/11/2026) — denúncia ANÔNIMA de maus-tratos a animais, serviço GRATUITO de utilidade pública,
 // pelo app e pelo WhatsApp (mesmo roteiro do DD360 — "Maus-tratos contra animais"). Chega à CENTRAL (painel) e é DIFUNDIDA
 // por e-mail, com um PDF, aos ÓRGÃOS COMPETENTES cadastrados por ESTADO e MUNICÍPIO (`orgaos_denuncia`; município vazio =
 // todo o estado). Difusão AUTOMÁTICA ou MANUAL (parâmetro do atendimento: `configuracoes` grupo "denuncia_pet", chave
@@ -14,7 +16,9 @@ export const COLECOES_DENUNCIA = {
   tramites: "denuncias_pet_tramites", mensagens: "denuncias_pet_mensagens", encaminhamentos: "denuncias_pet_encaminhamentos", pedidosPuc: "pucs_pedidos",
 } as const;
 export const GRUPO_PARAMETROS_DENUNCIA = "denuncia_pet";
-export const NOME_SERVICO = "Disque Denúncia Pet";
+export const NOME_SERVICO = "Pet Denúncia";
+/** Slogan do serviço (dono, 19/11/2026) — junto do nome no site, no app, no WhatsApp, no painel e no PDF. */
+export const SLOGAN_SERVICO = "Sua voz na proteção dos animais";
 
 export const TIPOS_MAUS_TRATOS = [
   { valor: "agressao", rotulo: "Agressão / espancamento", emoji: "🤕" },
@@ -69,16 +73,23 @@ export const situacaoParaCidadao = (d: any) => ({
   descartada: "ℹ️ A central analisou e não encaminhou esta denúncia (informações insuficientes ou repetida).",
 }[String(d?.status)] ?? "🕐 Sua denúncia está com a central e será encaminhada ao órgão competente.");
 
-const ALFA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const gerarProtocoloDenuncia = (bytes: Uint8Array, agora = Date.now()) =>
-  `DP${new Date(agora).getFullYear()}-${Array.from(bytes.slice(0, 6), (b) => ALFA[b % ALFA.length]).join("")}`;
-export const lerProtocolo = (t: any) => { const m = String(t ?? "").toUpperCase().replace(/\s/g, "").match(/DP\d{4}-?[A-Z0-9]{6}/); return m ? m[0].replace(/^(DP\d{4})-?/, "$1-") : null; };
+// PROTOCOLO ÚNICO DA PLATAFORMA (dono, 24/11/2026): AAAAMMDD.HHmmss-XXX — só números (fácil de ditar), horário de Brasília,
+// 3 dígitos sorteados que conferem a digitação e impedem consultar o protocolo de outra pessoa trocando o número. Aqui sem o
+// contador do dia: a denúncia nasce no app, no site ou no WhatsApp (até sem internet). Mesma forma de @hc/nucleo/compartilhado/protocolo.
+export const gerarProtocoloDenuncia = (bytes: Uint8Array, agora = Date.now()) => {
+  const d = new Date(agora - 3 * 3600_000); // Brasília (UTC−3, sem horário de verão)
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  const n = (((bytes[0] ?? 0) << 8) + (bytes[1] ?? 0)) % 1000;
+  return `${d.getUTCFullYear()}${p2(d.getUTCMonth() + 1)}${p2(d.getUTCDate())}.${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${p2(d.getUTCSeconds())}-${String(n).padStart(3, "0")}`;
+};
+/** Lê o protocolo digitado/ditado (17 números, com ou sem pontos/traço/espaços) → forma oficial ou null. */
+export const lerProtocolo = (t: any) => { const d = String(t ?? "").replace(/\D/g, ""); return d.length === 17 ? `${d.slice(0, 8)}.${d.slice(8, 14)}-${d.slice(14)}` : null; };
 
 const txt = (v: any, max: number) => String(v ?? "").trim().slice(0, max);
 export type DadosDenuncia = {
   tipo: string; especie?: string; especie_outra?: string; quantidade?: string; uf: string; municipio: string; bairro?: string; endereco: string; referencia?: string;
   latitude?: number | null; longitude?: number | null; local?: string; frequencia?: string; responsavel?: string; descricao: string;
-  fotos?: string[]; canal: "app" | "whatsapp" | "site" | "painel"; bytes: Uint8Array; agora?: number;
+  fotos?: string[]; canal: CanalDenuncia; bytes: Uint8Array; agora?: number;
   /** PUCs escolhidos por quem denuncia (vazio = a central decide) */
   destinos?: string[];
 };
@@ -126,7 +137,7 @@ export function linhasDocumento(d: any): [string, string][] {
     ["Estado / município", `${nomeUf(d.uf)} (${d.uf}) — ${d.municipio}`], ["Bairro", d.bairro || "—"], ["Endereço", d.endereco || "—"],
     ["Ponto de referência", d.referencia || "—"], ["Localização", Number.isFinite(d.latitude) ? `${Number(d.latitude).toFixed(6)}, ${Number(d.longitude).toFixed(6)} (https://maps.google.com/?q=${d.latitude},${d.longitude})` : "—"],
     ["Local", r(LOCAIS_DENUNCIA, d.local)], ["Frequência", r(FREQUENCIAS_DENUNCIA, d.frequencia)], ["Responsável (se conhecido)", d.responsavel || "—"],
-    ["Relato", d.descricao], ["Canal", d.canal === "whatsapp" ? "WhatsApp" : d.canal === "app" ? "App PetGo360" : d.canal === "site" ? "Site" : "Central"],
+    ["Relato", d.descricao], ["Canal", ROTULOS_CANAL[d.canal as CanalDenuncia] ?? "Central"],
   ];
 }
 // ── QUEM PODE USAR (dono, 12/11/2026): decisão da operação, configurada no painel (Central → parâmetros do atendimento) ──
@@ -160,11 +171,11 @@ export const AVISO_SIGILO = "DENÚNCIA ANÔNIMA — a identidade do denunciante 
 // APROVAÇÃO da central). Mesmo cadastro (`orgaos_denuncia`), mesma central nos dois.
 export const TIPOS_PUC = ["orgao", "ong", "protetor", "central"] as const;
 export type TipoPuc = (typeof TIPOS_PUC)[number];
-export const ROTULOS_TIPO_PUC: Record<TipoPuc, string> = { orgao: "Órgão competente", ong: "ONG", protetor: "Protetor(a) independente", central: "Central do Disque Denúncia Pet" };
+export const ROTULOS_TIPO_PUC: Record<TipoPuc, string> = { orgao: "Órgão competente", ong: "ONG", protetor: "Protetor(a) independente", central: "Central do Pet Denúncia" };
 export const tipoPuc = (o: any): TipoPuc => ((TIPOS_PUC as readonly string[]).includes(o?.tipo_puc) ? o.tipo_puc : "orgao");
 export const ehOrgao = (o: any) => tipoPuc(o) === "orgao";
 // ── CENTRAIS DO PRÓPRIO SISTEMA (dono, 18/11/2026): uma por ESTADO, uma para o DF e a GERAL (sem UF). TODA denúncia entra na
-// central do estado de onde vem; se aquele estado não tem central ativa, vai para a GERAL ("Disque Denúncia Pet"). Não aparecem
+// central do estado de onde vem; se aquele estado não tem central ativa, vai para a GERAL ("Pet Denúncia"). Não aparecem
 // na escolha de quem denuncia (entram sozinhas); recebem pelo trâmite como qualquer ponto.
 export const ehCentral = (o: any) => tipoPuc(o) === "central";
 export const ehCentralGeral = (o: any) => ehCentral(o) && !String(o?.uf ?? "").trim();
@@ -204,6 +215,48 @@ export const ETAPAS_DENUNCIA = ["recebida", "em_analise", "encaminhada", "conclu
 export type EtapaDenuncia = (typeof ETAPAS_DENUNCIA)[number];
 export const ROTULOS_ETAPA: Record<EtapaDenuncia, string> = { recebida: "Recebida", em_analise: "Em análise", encaminhada: "Encaminhada", concluida: "Concluída" };
 /** Etapa da denúncia na central do PetGo (status geral). */
+// ── CANAIS e REGISTRO PELA CENTRAL (dono, 23/11/2026) ──
+// Além do cidadão (app, WhatsApp, site), a CENTRAL registra a denúncia que chega por LIGAÇÃO (o protocolo abre NA HORA em que a
+// ligação é atendida, enquanto o atendente registra o fato), presencial, ofício, e-mail ou recebida NO PRIVADO (ONG/protetor que
+// recebeu por mensagem ou rede social e repassa). Quem denunciou continua anônimo: nada de nome nem telefone na denúncia.
+export const CANAIS_DENUNCIA = ["app", "whatsapp", "site", "telefone", "presencial", "oficio", "email", "privado", "painel"] as const;
+export type CanalDenuncia = (typeof CANAIS_DENUNCIA)[number];
+export const ROTULOS_CANAL: Record<CanalDenuncia, string> = {
+  app: "App", whatsapp: "WhatsApp", site: "Site", telefone: "Ligação", presencial: "Presencial", oficio: "Ofício", email: "E-mail",
+  privado: "Recebida no privado", painel: "Central",
+};
+/** "recebida pelo WhatsApp", "recebida por ligação"... */
+export const recebidaPor = (canal: any) => ({
+  app: "pelo app", whatsapp: "pelo WhatsApp", site: "pelo site", telefone: "por ligação", presencial: "presencialmente", oficio: "por ofício",
+  email: "por e-mail", privado: "no privado (repassada)", painel: "pela central",
+} as Record<string, string>)[String(canal)] ?? "pelo app";
+/** Canais que a CENTRAL registra (o cidadão usa app, WhatsApp e site) */
+export const CANAIS_REGISTRO = ["telefone", "presencial", "oficio", "email", "privado"] as const;
+export type CanalRegistro = (typeof CANAIS_REGISTRO)[number];
+
+/** Abre o PROTOCOLO na hora (ex.: ligação atendida) — a denúncia fica "em_registro" até o atendente completar o fato.
+ *  `idPuc` = ponto de quem registra (a denúncia já nasce na central dele). */
+export function planejarAberturaDenuncia(p: { canal: CanalRegistro; bytes: Uint8Array; registradaPor: string; idPuc?: string | null; agora?: number }) {
+  const agora = p.agora ?? Date.now();
+  return {
+    protocolo: gerarProtocoloDenuncia(p.bytes, agora), canal: p.canal, anonima: true, status: "em_registro", recebida_em: agora,
+    registrada_por: txt(p.registradaPor, 120), tipo: "", especie: "", especie_outra: "", quantidade: "", uf: "", municipio: "", municipio_chave: "",
+    bairro: "", endereco: "", referencia: "", latitude: null, longitude: null, local: "", frequencia: "", responsavel: "", descricao: "", fotos: [] as string[],
+    difundida_em: null, encerrada_em: null, observacoes_central: "", created_at: agora,
+    destinos_escolhidos: [] as string[], pucs: p.idPuc ? [String(p.idPuc)] : ([] as string[]),
+  };
+}
+/** Completa o registro aberto: mesmas exigências da denúncia do cidadão (tipo, estado, município, local, relato); o protocolo e a
+ *  hora de recebimento são os da abertura. Recusa (lança erro) o que falta. */
+export function completarRegistroDenuncia(aberta: any, d: Omit<DadosDenuncia, "bytes" | "canal" | "agora">) {
+  const pl = planejarDenunciaPet({ ...d, canal: aberta.canal, bytes: new Uint8Array(6), agora: Number(aberta.recebida_em) || Date.now() });
+  return {
+    ...pl, protocolo: aberta.protocolo, recebida_em: aberta.recebida_em, created_at: aberta.created_at ?? aberta.recebida_em,
+    registrada_por: aberta.registrada_por ?? "", registro_concluido_em: Date.now(),
+    pucs: [...new Set([...(aberta.pucs ?? []).map(String), ...pl.pucs])],
+  };
+}
+
 export const etapaDaDenuncia = (d: any): EtapaDenuncia =>
   d?.status === "difundida" ? "encaminhada" : ["encerrada", "descartada"].includes(d?.status) ? "concluida" : ["em_analise", "sem_orgao"].includes(d?.status) ? "em_analise" : "recebida";
 

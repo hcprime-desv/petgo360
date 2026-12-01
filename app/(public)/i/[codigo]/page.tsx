@@ -15,7 +15,7 @@ export default async function IndicacaoPage({ params }: { params: Promise<{ codi
   const play = config.googlePlay, store = config.appStore;
   return (
     <>
-      <section className="pagina-cab">
+      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/indicacao.jpg')" }}>
         <div className="container">
           <span className="eyebrow">Indicação</span>
           <h1>Você ganhou dias extras no PetGo360</h1>

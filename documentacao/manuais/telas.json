@@ -12,9 +12,9 @@
   },
   {
    "rota": "/denuncia",
-   "titulo": "Disque Denúncia Pet — denuncie maus-tratos a animais",
+   "titulo": "Pet Denúncia — denuncie maus-tratos a animais",
    "descricao": "Serviço de utilidade pública do PetGo360: denúncia ANÔNIMA de maus-tratos a animais, encaminhada ao órgão competente do seu município.",
-   "h1": "Disque Denúncia Pet",
+   "h1": "Pet Denúncia",
    "lead": "Viu um animal sendo maltratado, abandonado, sem comida ou acorrentado? Denuncie. Não registramos quem denuncia: a nossa central encaminha a denúncia ao órgão competente do seu município — também pelo WhatsApp e pelo app.",
    "imagem": "imagens/manual-02-denuncia.png"
   },

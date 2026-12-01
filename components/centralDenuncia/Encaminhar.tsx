@@ -1,5 +1,5 @@
 "use client";
-// GERADO por "npm run sync:app" no painel PetGo360 a partir de shared/centralDenuncia/Encaminhar.tsx — NÃO EDITAR AQUI.
+// GERADO por "npm run sync:app" no painel PetGo360 a partir de packages/components/src/petDenuncia/Encaminhar.tsx (core360) — NÃO EDITAR AQUI.
 // ENCAMINHAR (trâmite): a central ou o PUC escolhe UM OU MAIS pontos (órgãos competentes, ONGs, protetores) — cada um recebe a
 // denúncia na própria central (trâmite) e, se tiver e-mail, o PDF por e-mail (pedido em `denuncias_pet_encaminhamentos`, o
 // back-end envia). A denúncia passa a listar esses PUCs (`pucs`).
@@ -21,11 +21,13 @@ export function Encaminhar({ fonte, denuncia, pucs, jaTem, meuTramite, aoFechar 
   const meuId = fonte.puc ? String(fonte.puc.id) : "";
   const grupos = useMemo(() => {
     const m = chaveMunicipio(denuncia.municipio), q = busca.trim().toLowerCase();
-    const ok = pucs.filter((p) => pucAtivo(p) && String(p.id) !== meuId && (todosUf || q ? true : String(p.uf) === String(denuncia.uf) || (tipoPuc(p) === "central" && !String(p.uf ?? "").trim())))
+    const permitidos = fonte.tiposPermitidos;
+    const ok = pucs.filter((p) => pucAtivo(p) && String(p.id) !== meuId && (!permitidos || permitidos.includes(tipoPuc(p))) && (todosUf || q ? true : String(p.uf) === String(denuncia.uf) || (tipoPuc(p) === "central" && !String(p.uf ?? "").trim())))
       .filter((p) => !q || [p.nome, p.sigla, p.municipio, p.uf].join(" ").toLowerCase().includes(q));
     const regiao = (p: any) => String(p.uf) === String(denuncia.uf) && (!String(p.municipio ?? "").trim() || chaveMunicipio(p.municipio) === m);
     const ord = (a: any, b: any) => Number(regiao(b)) - Number(regiao(a)) || String(a.nome).localeCompare(String(b.nome));
-    return [["Órgãos competentes", ok.filter((p) => tipoPuc(p) === "orgao").sort(ord)], ["ONGs e protetores", ok.filter((p) => tipoPuc(p) === "ong" || tipoPuc(p) === "protetor").sort(ord)], ["Centrais do Disque Denúncia Pet", ok.filter((p) => tipoPuc(p) === "central").sort(ord)]] as const;
+    return ([["Órgãos competentes", ok.filter((p) => tipoPuc(p) === "orgao").sort(ord)], ["ONGs e protetores", ok.filter((p) => tipoPuc(p) === "ong" || tipoPuc(p) === "protetor").sort(ord)], ["Centrais do Pet Denúncia", ok.filter((p) => tipoPuc(p) === "central").sort(ord)]] as const)
+      .filter(([, lista]) => lista.length || !permitidos);
   }, [pucs, busca, todosUf, denuncia, meuId]);
   const alternar = (id: string) => setMarcados((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
 
@@ -35,7 +37,7 @@ export function Encaminhar({ fonte, denuncia, pucs, jaTem, meuTramite, aoFechar 
     try {
       const escolhidos = pucs.filter((p) => marcados.includes(String(p.id)));
       const origem = fonte.puc ? "puc" : "central";
-      const deNome = fonte.puc ? `${fonte.puc.nome} — ${fonte.usuario.nome}` : `Central PetGo — ${fonte.usuario.nome}`;
+      const deNome = fonte.puc ? `${fonte.puc.nome} — ${fonte.usuario.nome}` : `${fonte.nomeCentral ?? "Central PetGo"} — ${fonte.usuario.nome}`;
       for (const p of escolhidos) {
         const t = planejarTramite({ denuncia, puc: p, origem, deNome, idPucOrigem: meuId || null, nota });
         const { id, ...dados } = t;

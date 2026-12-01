@@ -80,7 +80,8 @@ export default function PortalPuc() {
   if (!fonte) return <div className="container" style={{ padding: 40 }}>Carregando…</div>;
   return (
     <div style={{ padding: "12px clamp(8px, 2vw, 24px) 16px" }}>
-      <CentralDenuncias fonte={fonte} tema="auto" titulo={`${NOME_SERVICO} — Central`} desconto={262} usuario={sessao.nome} aoFechar={() => { sair(); setSessao(null); }} />
+      <CentralDenuncias fonte={fonte} tema="auto" titulo={`${NOME_SERVICO} — Central`} desconto={262} usuario={sessao.nome} aoFechar={() => { sair(); setSessao(null); }}
+        registro={{ canais: ["privado", "presencial", "email"], ufPadrao: fonte.puc?.uf ?? "", municipioPadrao: fonte.puc?.municipio ?? "" }} />
     </div>
   );
 }

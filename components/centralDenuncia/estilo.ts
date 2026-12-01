@@ -1,4 +1,4 @@
-// GERADO por "npm run sync:app" no painel PetGo360 a partir de shared/centralDenuncia/estilo.ts — NÃO EDITAR AQUI.
+// GERADO por "npm run sync:app" no painel PetGo360 a partir de packages/components/src/petDenuncia/estilo.ts (core360) — NÃO EDITAR AQUI.
 // Estilo da CENTRAL DE DENÚNCIAS (modelo 6 escolhido pelo dono): claro e ESCURO AZUL (padrão das aplicações), cores do PetGo
 // (roxo #6B46C1, laranja #EA534A, verde-água #06B197), selos e botões com 7px/10px. Escopo `.cdp` (não vaza para o resto).
 export const CSS_CENTRAL = `
@@ -86,6 +86,14 @@ export const CSS_CENTRAL = `
 .cdp-modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:2000;padding:16px}
 .cdp-modal-caixa{width:620px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;padding:18px;color:var(--cdp-txt)}
 .cdp-modal-lista{overflow:auto;flex:1;min-height:120px}
+.cdp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.cdp-campo{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--cdp-sub)}
+.cdp-campo.largo{grid-column:1/-1}
+.cdp-campo textarea.cdp-input{resize:vertical;min-height:84px}
+.cdp-ligacao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;border-radius:12px;background:#06B19722;border:1px solid #06B197;color:var(--cdp-txt);font-weight:700}
+.cdp-ligacao.tocando{animation:cdp-pisca 1s ease-in-out infinite alternate}
+@keyframes cdp-pisca{from{background:#06B19722}to{background:#06B19755}}
+.cdp-menu-novo{position:absolute;right:0;left:auto;top:44px;bottom:auto;z-index:30;min-width:220px}
 .cdp-destino{display:flex;gap:10px;align-items:center;border:1px solid var(--cdp-borda);border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer}
 .cdp-destino.on{border-color:#6B46C1;background:var(--cdp-sel)}.cdp-destino.ja{opacity:.55;cursor:default}
 /* itens flexíveis não crescem com o conteúdo de uma linha só (texto cortado, atalhos com rolagem) */
@@ -113,6 +121,7 @@ export const CSS_CENTRAL = `
 .cdp-m-celular .cdp-compor .cdp-chip{white-space:nowrap}
 .cdp-m-celular .cdp-relato{max-height:none;border-bottom:0}
 .cdp-m-celular .cdp-modal-caixa{max-height:96dvh}
+.cdp-m-celular .cdp-form{grid-template-columns:minmax(0,1fr)}
 /* topo: indicadores + expandir / quem / fechar (sem linhas de título) */
 .cdp-topo{display:flex;gap:12px;align-items:stretch;margin-bottom:12px}
 .cdp-topo .cdp-kpis{flex:1;min-width:0;margin-bottom:0}

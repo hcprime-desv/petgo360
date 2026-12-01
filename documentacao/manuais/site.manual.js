@@ -3,7 +3,7 @@ const I = (n) => `../imagens/${n}`;
 module.exports = {
   arquivo: "Manual_PetGo360_Site_e_Veterinario",
   produto: "PetGo360", rotulo: "Manual do site", titulo: "Site, página do veterinário e /admin",
-  sub: "O site público do PetGo360, a carteira que o veterinário abre pelo QR Code, pets perdidos, o Disque Denúncia Pet com a central dos pontos e o painel /admin do site.",
+  sub: "O site público do PetGo360, a carteira que o veterinário abre pelo QR Code, pets perdidos, o Pet Denúncia com a central dos pontos e o painel /admin do site.",
   logo: "../../public/images/logo-petgo360.png", cores: { azul: "#0F766E", azulEscuro: "#0B5A54", verde: "#EA580C" },
   publico: "Veterinários, clínicas, pet shops, ONGs e protetores, visitantes do site e a equipe que publica o conteúdo",
   secoes: [
@@ -37,11 +37,11 @@ module.exports = {
       ],
     },
     {
-      titulo: "Disque Denúncia Pet",
+      titulo: "Pet Denúncia",
       intro: "Menu **Denúncia ▾**: **Denunciar maus-tratos** (/denuncia), **Central** dos pontos (/denuncia/central) e **Cadastro de ONG/Instituições** (/denuncia/ponto). A denúncia é ANÔNIMA — serviço de utilidade pública.",
       blocos: [
         { passos: ["Escolha o tipo de maus-tratos e o animal.", "Informe o **estado** e o **município** (obrigatórios), o endereço e um ponto de referência; se quiser, use a localização do navegador.", "Em **Para quem enviar? (opcional)**, marque os órgãos competentes e as ONGs/protetores da região. Nenhum marcado = a central decide.", "Conte o que viu, envie até 4 fotos e toque em `Enviar denúncia`: aparece o **protocolo**."] },
-        { img: [I("14-denuncia-site.png"), "Disque Denúncia Pet no site"], larga: true },
+        { img: [I("14-denuncia-site.png"), "Pet Denúncia no site"], larga: true },
         { celulares: [[I("15-denuncia-site-celular-destinos.png"), "No celular: escolher quem recebe"]] },
         { h3: "Acompanhar e conversar" },
         "Em **Acompanhar**, digite o protocolo e toque em **Consultar**: aparece a situação e a **conversa com a central** — responda com texto, foto, vídeo, áudio, documento ou localização, sem se identificar.",
@@ -62,7 +62,7 @@ module.exports = {
         { img: [I("19-central-dos-pontos-login.png"), "Entrar na central"] },
         { img: [I("20-central-dos-pontos-ong.png"), "Central dos pontos: a ONG trata as denúncias que recebeu"], larga: true },
         { celulares: [[I("21-central-dos-pontos-celular.png"), "A central no celular"]] },
-        { dica: "Cada ponto vê só as denúncias enviadas a ele. Toda denúncia também entra na central do estado de origem do Disque Denúncia Pet." },
+        { dica: "Cada ponto vê só as denúncias enviadas a ele. Toda denúncia também entra na central do estado de origem do Pet Denúncia." },
       ],
     },
     {

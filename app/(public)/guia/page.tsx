@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function GuiaPage() {
   return (
     <>
-      <section className="pagina-cab">
+      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/guia.jpg')" }}>
         <div className="container">
           <span className="eyebrow">Grátis · perto de você</span>
           <h1>Guia Pet</h1>

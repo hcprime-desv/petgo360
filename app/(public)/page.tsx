@@ -96,7 +96,8 @@ export default async function HomePage() {
             <span className="dp-icone"><ShieldAlert size={30} /></span>
             <div style={{ flex: 1 }}>
               <span className="eyebrow">Utilidade pública · anônimo</span>
-              <h2 style={{ margin: "4px 0 6px" }}>Disque Denúncia Pet</h2>
+              <h2 style={{ margin: "4px 0 2px" }}>Pet Denúncia</h2>
+              <div style={{ fontWeight: 800, margin: "0 0 6px", opacity: 0.9 }}>Sua voz na proteção dos animais</div>
               <p style={{ margin: 0 }}>Viu maus-tratos a um animal? Denuncie pelo site, pelo app ou pelo WhatsApp. Não registramos quem denuncia — a central encaminha ao órgão competente do seu município.</p>
             </div>
             <Link className="btn btn-primary" href="/denuncia">Denunciar <ChevronRight size={18} /></Link>

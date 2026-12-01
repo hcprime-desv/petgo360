@@ -1,4 +1,4 @@
-// GERADO por "npm run sync:app" no painel PetGo360 a partir de shared/centralDenuncia/fonte.ts — NÃO EDITAR AQUI.
+// GERADO por "npm run sync:app" no painel PetGo360 a partir de packages/components/src/petDenuncia/fonte.ts (core360) — NÃO EDITAR AQUI.
 // CENTRAL DE DENÚNCIAS (dono, 18/11/2026) — a MESMA tela no PAINEL (órgãos, estados e a central do PetGo) e no PORTAL do
 // site (/admin/denuncias — ONGs e protetores). Fonte única: apps/petgo360/shared/centralDenuncia/ — o `npm run sync:app`
 // copia para o site (components/centralDenuncia). A tela só conhece esta FONTE; cada lado entrega a sua (painel = gen do
@@ -19,6 +19,10 @@ export type FonteCentral = {
   usuario: { id: string; nome: string };
   /** PUC do usuário (órgão/ONG/protetor) — null = CENTRAL do PetGo (vê todas as denúncias) */
   puc: Record<string, any> | null;
+  /** nome da central do produto (padrão "Central PetGo") — ex.: "Central da Delegacia" no Argos360 */
+  nomeCentral?: string;
+  /** tipos de ponto que aparecem no Encaminhar (padrão: todos). Argos360 = ["orgao", "central"] — sem ONG/protetor */
+  tiposPermitidos?: readonly ("orgao" | "ong" | "protetor" | "central")[];
   /** trilha de auditoria (opcional) */
   auditar?: (descricao: string, dados: Record<string, any>) => void;
 };

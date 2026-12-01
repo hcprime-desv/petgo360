@@ -1,7 +1,9 @@
 // GERADO por "npm run sync:app" no painel (projetos/petGo360) para o site público (site/petGo), a partir de
 // shared/compartilhado/analiseDenuncias.ts — NÃO EDITAR AQUI: altere no painel e sincronize.
 
-// ANTI-TROTE DO DISQUE DENÚNCIA PET (dono, 12/11/2026). Regras PURAS (sem import) — painel, app, site e back-end petall360
+// MÓDULO COMUM do PET DENÚNCIA (23/11/2026): fonte única das regras — PetGo360 (painel, app, site pelo sync:app, back-end petall360)
+// e Argos360 (delegacia de proteção animal). O que muda por produto entra por configuração, nunca por if (produto).
+// ANTI-TROTE DO PET DENÚNCIA (dono, 12/11/2026). Regras PURAS (sem import) — painel, app, site e back-end petall360
 // (cópia em src/produtos/petgo360/denunciaPet/analise-regras.ts).
 //
 // 1) IDENTIFICADOR CIFRADO, NÃO REVERSÍVEL: o back-end calcula HMAC-SHA256(segredo do servidor, origem) — origem = telefone
@@ -10,8 +12,8 @@
 //    continua sem nome/telefone; só se sabe que "o mesmo denunciante" mandou outras.
 // 2) ANÁLISE AUTOMÁTICA a cada denúncia nova: frequência (24 h e 7 dias), relato repetido/parecido e ASSUNTO (é mesmo sobre
 //    animais? — checagem por PALAVRAS, sem IA). Suspeito → `denunciantes_analise` com situação "em_analise".
-// 3) A central decide no painel (Disque Denúncia Pet → Análise de denunciantes): Liberar, Restringir ou Bloquear.
-// 4) BLOQUEADO não consegue fazer denúncia (só no Disque Denúncia Pet — o resto do WhatsApp/app segue normal): no WhatsApp
+// 3) A central decide no painel (Pet Denúncia → Análise de denunciantes): Liberar, Restringir ou Bloquear.
+// 4) BLOQUEADO não consegue fazer denúncia (só no Pet Denúncia — o resto do WhatsApp/app segue normal): no WhatsApp
 //    recebe a recusa educada; pelo app/site a denúncia é recusada pelo back-end (não vai a nenhum órgão).
 
 export const COLECAO_DENUNCIANTES = "denunciantes_analise";
@@ -28,7 +30,7 @@ export const DESCRICAO_SITUACAO_DENUNCIANTE: Record<SituacaoDenunciante, string>
   em_analise: "As denúncias dele ficam com a central (não vão sozinhas aos órgãos) até alguém decidir.",
   liberado: "Denúncias seguem o fluxo normal. Só volta para análise se aparecer um sinal NOVO (ex.: fora do tema).",
   restrito: "Pode denunciar, mas nada é difundido automaticamente: a central confere cada denúncia.",
-  bloqueado: "Não consegue mais fazer denúncias no Disque Denúncia Pet (WhatsApp, app e site). O resto do serviço segue normal.",
+  bloqueado: "Não consegue mais fazer denúncias no Pet Denúncia (WhatsApp, app e site). O resto do serviço segue normal.",
 };
 
 /** Parâmetros (configuracoes, grupo "denuncia_pet"). */
