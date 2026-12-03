@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // NEXT_DIST_DIR=.next-build: build de conferência sem derrubar o `next dev` que usa a .next (Render: sem a variável = .next)
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Voltou a ser SSR/ISR de verdade (era a concepção original do projeto,
   // ver CLAUDE.md) — a instalação passou a ser on-premise, num servidor
   // Node.js da própria SSP/BA (`next start` a partir de `.next/standalone`),

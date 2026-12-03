@@ -7,6 +7,8 @@ import { lerConfigSite } from "@/lib/site";
 import { fonteDe, scriptPreviaSite, visualDe } from "@/lib/modelosSite";
 import { catalogoCompleto } from "@/lib/modelosExtras";
 import { lerConfigModelos } from "@/lib/configModelos";
+import { idiomaAtual } from "@/lib/idioma/servidor";
+import { htmlLang } from "@/lib/idioma/idioma";
 
 // Mesmo padrão do site p2pcorp: títulos em Poppins, texto em Inter; tema
 // claro/escuro seguindo o aparelho (aplicado antes de pintar).
@@ -34,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // visual e fontes do /admin → Modelos e fontes (padrão = o visual PRÓPRIO do site; lib/configModelos.ts + lib/modelosExtras.ts)
   const [m, cat] = await Promise.all([lerConfigModelos(), catalogoCompleto()]);
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} data-tema={c.tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
+    <html lang={htmlLang(await idiomaAtual())} className={`${titulo.variable} ${texto.variable}`} data-tema={c.tema === "claro" ? "claro" : "escuro"} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: scriptTemaSite(c.tema) }} /><script dangerouslySetInnerHTML={{ __html: scriptPreviaSite(cat.visuais, cat.fontes, visualDe(m.escolha.visualSite, cat.visuais).id, fonteDe(m.escolha.fonteSite, cat.fontes)?.id || "") }} /></head>
       <body><div className="tema">{children}</div></body>
     </html>

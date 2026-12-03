@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.3.0",
     "firebase": "11.10.0",
     "hast-util-sanitize": "5.0.2",
     "lucide-react": "0.469.0",
