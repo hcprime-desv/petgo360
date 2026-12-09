@@ -1070,3 +1070,14 @@ html[data-tema="escuro"] .adm-fundo.aberto { background: rgba(2, 8, 30, .6); }
   .links.aberto .menu-sub-itens { position: static; transform: none; box-shadow: none; border: 0; border-radius: 0; padding: 0 0 0 14px; min-width: 0; background: transparent; }
   .links.aberto .menu-sub-itens::before { display: none; }
 }
+
+/* TEMA ESCURO dos cartões da Loja, do Guia de saúde e do Portal do parceiro (09/12/2026): eles usam var(--card,#fff) e
+   no escuro ficavam BRANCOS com a letra clara do tema — agora usam a superfície escura do tema. */
+html[data-tema="escuro"] { --card: var(--sup, #121c2f); }
+html[data-tema="escuro"] .parc-cartao, html[data-tema="escuro"] .loja-item, html[data-tema="escuro"] .guia-busca,
+html[data-tema="escuro"] .guia-item, html[data-tema="escuro"] .guia-ficha, html[data-tema="escuro"] .portal-kpi,
+html[data-tema="escuro"] .portal-tabela { background: var(--sup, #121c2f); border-color: var(--line, #24324a); color: var(--ink, #e6edf7); }
+html[data-tema="escuro"] .guia-item.parceiro { background: color-mix(in srgb, #F5B700 12%, var(--sup, #121c2f)); border-color: #F5B700; }
+html[data-tema="escuro"] .parc-cartao input, html[data-tema="escuro"] .parc-cartao select, html[data-tema="escuro"] .guia-busca select,
+html[data-tema="escuro"] .guia-cidade input { background: var(--sup2, #17233a); border-color: var(--line, #24324a); color: var(--ink, #e6edf7); }
+html[data-tema="escuro"] .guia-busca select option { background: #121c2f; color: #e6edf7; }
