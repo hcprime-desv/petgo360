@@ -34,7 +34,7 @@ export const CONFIG_SITE: ConfigSite = {
   menuFixo: { campo: "menu_itens", itens: [
     { id: "inicio", rotulo: "Início" }, { id: "como-funciona", rotulo: "Como funciona" }, { id: "modulos", rotulo: "Módulos e serviços" },
     { id: "veterinarios", rotulo: "Para veterinários" }, { id: "guia", rotulo: "Guia Pet" }, { id: "loja", rotulo: "Loja" },
-    { id: "perdidos", rotulo: "Pets perdidos" }, { id: "denuncia", rotulo: "Denúncia" }, { id: "contato", rotulo: "Contato" }, { id: "admin", rotulo: "Admin" },
+    { id: "perdidos", rotulo: "Pets perdidos" }, { id: "denuncia", rotulo: "Denúncia" }, { id: "contato", rotulo: "Contato" }, { id: "restrito", rotulo: "Restrito (Admin e Central de denúncias)" },
   ] },
   dinamicas: { colecao: "paginas_site", caminho: (s) => `/${s}`, publicada: (d) => ["publicado", "Publicado", "ativo"].includes(d.status), titulo: "titulo" },
 };

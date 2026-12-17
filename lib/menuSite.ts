@@ -15,10 +15,13 @@ export const LINKS_MENU: ItemMenu[] = [
   // DENÚNCIA (dono, 18/11/2026): menu com o formulário, a central dos pontos e o cadastro de ONGs/instituições
   { id: "denuncia", href: "/denuncia", rotulo: "Denúncia", filhos: [
     { href: "/denuncia", rotulo: "Denunciar maus-tratos" },
-    { href: "/denuncia/central", rotulo: "Central" },
     { href: "/denuncia/ponto", rotulo: "Cadastro de ONG/Instituições" },
   ] },
   { id: "contato", href: "/#contato", rotulo: "Contato" },
-  { id: "admin", href: "/admin", rotulo: "Admin" },
+  // RESTRITO (dono, 17/12/2026 — como no Portal 181): o /admin e a Central de denúncias dos pontos (ONG, órgão, protetor)
+  { id: "restrito", href: "/admin", rotulo: "Restrito", filhos: [
+    { href: "/admin", rotulo: "Admin" },
+    { href: "/denuncia/central", rotulo: "Central de denúncias" },
+  ] },
 ];
 export const linksDoMenu = (salvo: unknown) => ordenarMenuFixo(LINKS_MENU, salvo);

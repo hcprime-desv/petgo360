@@ -26,6 +26,8 @@ export const REVISADAS: Revisadas = {
   "Profissionais": { en: "Professionals", es: "Profesionales" },
   "Legal": { en: "Legal", es: "Legal" },
   "Central": { en: "Center", es: "Central" },
+  "Restrito": { en: "Staff", es: "Restringido" },
+  "Central de denúncias": { en: "Reports center", es: "Central de denuncias" },
   "Cadastro de ONG/Instituições": { en: "NGO/Institution registration", es: "Registro de ONG/Instituciones" },
   "Tecnologia P2P Corp": { en: "Technology by P2P Corp", es: "Tecnología P2P Corp" },
 };
