@@ -873,6 +873,46 @@ html[data-tema="escuro"] .adm-login .adm-nome-marca { color: #fff; }
 .hcl-dia .hcl-voltar a{color:#1F5FBF}.hcl-dia .hcl-assina span{color:#5b6b85}
 @media (max-width:991px){.hcl-tema{top:14px;right:14px}.hcl-tela{flex-direction:column}.hcl-esq{min-height:auto;padding:28px 20px 8px}.hcl-marca img{height:46px}.hcl-tela h1{font-size:28px;margin-top:18px}
   .hcl-destaques,.hcl-relogio{display:none}.hcl-dir{padding:20px 16px 32px}.hcl-dir:before{display:none}.hcl-card{padding:24px 20px}}
+
+/* Campo FUNDO (padrão, imagem, cor sólida, degradê) com prévia — kit /admin dos sites (02/12/2026) */
+.adm-fundo-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.adm-fundo-tipos button { border: 1px solid var(--line); background: transparent; color: inherit; padding: 7px 12px; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.adm-fundo-tipos button.ativo { background: var(--blue, #075fd7); border-color: var(--blue, #075fd7); color: #fff; }
+.adm-fundo-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 16px; align-items: start; }
+.adm-fundo-campos { display: grid; gap: 4px; }
+.adm-fundo-campos > label { font-size: 13px; }
+.adm-fundo-previa { min-height: 120px; border-radius: 10px; border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  background: linear-gradient(120deg, #e7f1ff, #eefcf5) center/cover; color: #0b1f45; }
+.adm-fundo-previa b { font-size: 20px; }
+.adm-fundo-previa span { font-size: 12px; opacity: .8; }
+.adm-fundo-previa.escuro, .adm-fundo-previa.foto { color: #fff; }
+.adm-fundo-previa.foto { box-shadow: inset 0 -70px 60px -20px rgba(0, 0, 0, .55); }
+@media (max-width: 720px) { .adm-fundo-corpo { grid-template-columns: minmax(0, 1fr); } }
+/* abas da Configuração do site */
+.adm-abas { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.adm-abas button { border: 0; background: transparent; color: inherit; padding: 8px 14px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; opacity: .75; }
+.adm-abas button[aria-selected="true"] { background: var(--blue, #075fd7); color: #fff; opacity: 1; }
+.adm-abas.sub button { font-size: 13px; padding: 6px 10px; }
+
+/* Configuração do site em ABAS e ordem do menu (kit vitrine — dono, 03/12/2026) */
+.adm-abas { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.adm-abas button { border: 0; background: transparent; color: inherit; padding: 8px 14px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; opacity: .75; }
+.adm-abas button[aria-selected="true"] { background: var(--blue, #075fd7); color: #fff; opacity: 1; }
+.adm-abas.sub button { font-size: 13px; padding: 6px 10px; }
+.adm-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 560px; }
+.adm-ordem li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+.adm-ordem li.desligado { opacity: .55; }
+.adm-ordem-n { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--blue, #075fd7); color: #fff; flex: none; }
+.adm-ordem-nome { flex: 1; font-weight: 600; }
+.adm-ordem-nome small { font-weight: 400; opacity: .8; }
+.adm-ordem button { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 7px; width: 32px; height: 30px; display: grid; place-items: center; cursor: pointer; }
+.adm-ordem button:disabled { opacity: .3; cursor: default; }
+/* Foco da imagem de fundo: grade 3 x 3 (dono, 03/12/2026) */
+.adm-fundo-foco { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; margin-top: 4px; }
+.adm-fundo-foco button { width: 34px; height: 26px; border: 1px solid var(--line); border-radius: 7px; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.adm-fundo-foco button i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.adm-fundo-foco button.ativo { border-color: var(--blue, #075fd7); background: color-mix(in srgb, var(--blue, #075fd7) 18%, transparent); }
+.adm-fundo-foco button.ativo i { background: var(--blue, #075fd7); }
 /* <<< ADMIN DO SITE (monorepo) */
 
 /* >>> TEMA ESCURO AZUL (monorepo) — gerado por scripts/aplicar-tema-sites.py */
@@ -1081,3 +1121,20 @@ html[data-tema="escuro"] .guia-item.parceiro { background: color-mix(in srgb, #F
 html[data-tema="escuro"] .parc-cartao input, html[data-tema="escuro"] .parc-cartao select, html[data-tema="escuro"] .guia-busca select,
 html[data-tema="escuro"] .guia-cidade input { background: var(--sup2, #17233a); border-color: var(--line, #24324a); color: var(--ink, #e6edf7); }
 html[data-tema="escuro"] .guia-busca select option { background: #121c2f; color: #e6edf7; }
+
+/* ── PetGo360: "Baixar o app" e o cartão Vacinas em dia · QR Code · PDF no LARANJA da marca (dono, 17/12/2026) ── */
+.btn-baixar, .hero .btn-grande.btn-primary, .topbar .btn-primary.so-mobile {
+  background: linear-gradient(135deg, #fb923c 0%, var(--destaque, #f97316) 45%, #c2410c 100%); color: #fff; box-shadow: 0 8px 20px rgba(234, 88, 12, .3);
+}
+.btn-baixar:hover, .hero .btn-grande.btn-primary:hover, .topbar .btn-primary.so-mobile:hover { filter: brightness(1.06); }
+.hero .hero-numeros, html[data-tema="escuro"] .hero .hero-numeros { background: linear-gradient(160deg, rgba(251, 146, 60, .95) 0%, rgba(249, 115, 22, .94) 45%, rgba(194, 65, 12, .94) 100%); box-shadow: 0 14px 30px rgba(234, 88, 12, .28); }
+.hero .hero-numeros .numero { border-bottom-color: rgba(255, 255, 255, .22); }
+.hero .hero-numeros .numero-ic { background: rgba(255, 255, 255, .2); }
+.hero .hero-numeros .numero div > span, html[data-tema="escuro"] .hero .hero-numeros .numero div > span { color: #fff1e6; }
+/* título do topo ("O passaporte de saúde") no AZUL do logo PetGo (dono, 17/12/2026); "do seu pet" segue no laranja. No tema
+   escuro continua claro (o azul do logo sumiria no fundo escuro). */
+html:not([data-tema="escuro"]) .hero h1 { color: #0c4cb8; }
+/* botão do chat ("Fale com o PetGo360") no MESMO azul do logo e do título do topo (dono, 17/12/2026) — nos dois temas */
+/* o botão redondo: LARANJA com a PATINHA dentro (dono, 17/12/2026); o rótulo segue azul */
+.chat-launch, html[data-tema="escuro"] .chat-launch { background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #c2410c 100%); box-shadow: 0 8px 28px rgba(234, 88, 12, .35); }
+.chat-launch-balao, .chat-launch-balao::after, html[data-tema="escuro"] .chat-launch-balao, html[data-tema="escuro"] .chat-launch-balao::after { background: #0c4cb8; }

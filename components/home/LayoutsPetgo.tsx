@@ -1,6 +1,7 @@
-// PÁGINAS INICIAIS DOS LAYOUTS do PetGo360 (dono, 01/12/2026 — lib/layoutsHome.ts). Mesmo conteúdo, organizado de outro jeito;
-// os blocos (components/home/Blocos.tsx) mantêm as âncoras do menu. Menu lateral/Tela dividida/Mosaico: a navegação é da
-// moldura (components/MolduraSite.tsx) — aqui só o conteúdo. Estilos: app/modelos.css (pg-*).
+// PÁGINAS INICIAIS PRÓPRIAS do PetGo360 (lib/layoutsHome.ts): o CLÁSSICO (a página de sempre — o layout Clássico do kit vitrine
+// usa esta) e os 3 layouts do PetGo (App em destaque, Serviços, Comunidade — dono, 16/12/2026). Os outros 8 layouts são do kit
+// (components/vitrine/Homes.tsx). Os blocos (components/home/Blocos.tsx) mantêm as âncoras do menu. Estilos: app/modelos.css (pg-*).
+// O topo do Clássico segue a Configuração do site → Página inicial (textos PT · EN · ES e fundo), como os layouts do kit.
 import Link from "next/link";
 import {
   BookOpen, CalendarClock, ChevronRight, Clock, Download, FileText, HeartHandshake, Lock, MapPin, PawPrint, Pill, QrCode, Search,
@@ -12,6 +13,15 @@ import { Baixar, BlocoModulos, CelularApp, ComoFunciona, Denuncia, Lojas, Veteri
 import type { ConfigSite } from "@/lib/site";
 
 type P = { config: ConfigSite };
+/** Topo da página inicial (Configuração do site → Página inicial): textos no idioma da tela e o fundo em CSS. */
+export type TopoHome = { chamada: string; titulo: string; resumo: string; banner: string; ajuste?: Record<string, string> };
+
+/** "linha *destaque*" (padrão do kit) → a 2ª parte em verde, na linha de baixo. */
+function TituloHero({ texto }: { texto: string }) {
+  const m = texto.match(/^([\s\S]*?)\*([\s\S]+?)\*([\s\S]*)$/);
+  if (!m) return <h1>{texto}</h1>;
+  return <h1>{m[1].trim()}<span className="g">{m[2]}{m[3]}</span></h1>;
+}
 
 const RECURSOS = [
   { icone: <Syringe size={22} />, cor: "#06b197", titulo: "Vacinas em dia", texto: "Aviso antes de cada dose, carteira validada pelo veterinário." },
@@ -42,16 +52,16 @@ function Fim({ config }: P) {
 }
 
 // ═══ CLÁSSICO — a página de sempre ═══════════════════════════════════════════════════════════════════════════════════
-export function HomeClassico({ config }: P) {
+export function HomeClassico({ config, topo }: P & { topo: TopoHome }) {
   return (
     <>
       <section className="hero" id="inicio">
-        <div className="hero-bg" style={{ ["--banner" as any]: "url('/images/hero-bg.jpg')", ["--banner-mobile" as any]: "url('/images/hero-bg.jpg')" }} />
+        <div className="hero-bg" {...(topo.ajuste ? { "data-ajuste": "" } : {})} style={{ ["--banner" as any]: topo.banner, ["--banner-mobile" as any]: topo.banner, ...(topo.ajuste ?? {}) }} />
         <div className="container hero-inner">
           <div className="hero-copy">
-            <div className="eyebrow">Carteira de vacinação digital</div>
-            <h1>O passaporte de saúde<span className="g">do seu pet.</span></h1>
-            <p>Nunca mais perca a carteirinha de papel. Vacinas, saúde e alimentação no celular, para mostrar em qualquer clínica ou pet shop pelo QR Code.</p>
+            {topo.chamada && <div className="eyebrow">{topo.chamada}</div>}
+            <TituloHero texto={topo.titulo} />
+            {topo.resumo && <p>{topo.resumo}</p>}
             <div className="hero-actions">
               <Link href="#baixar" className="btn btn-grande btn-primary"><Download size={28} aria-hidden /><span><b>Baixar o app</b><small>grátis para 1 pet</small></span><ChevronRight size={20} aria-hidden /></Link>
               <Link href="#veterinarios" className="btn btn-grande btn-outline-green"><Stethoscope size={28} aria-hidden /><span><b>Sou veterinário</b><small>como funciona o QR</small></span><ChevronRight size={20} aria-hidden /></Link>
@@ -183,95 +193,6 @@ export function HomeComunidade({ config }: P) {
       <ComoFunciona soft />
       <BlocoModulos soft={false} />
       <Veterinarios />
-      <Baixar config={config} />
-      <Fim config={config} />
-    </>
-  );
-}
-
-// ═══ MENU LATERAL — painel de aplicativo (a barra é da moldura) ══════════════════════════════════════════════════════
-const ATALHOS = [
-  { href: "#baixar", icone: <Download size={22} />, cor: "#6b46c1", titulo: "Baixar o app" },
-  { href: "#modulos", icone: <ShoppingBag size={22} />, cor: "#06b197", titulo: "Módulos e preços" },
-  { href: "#veterinarios", icone: <QrCode size={22} />, cor: "#ea534a", titulo: "Sou veterinário" },
-  { href: "/perdidos", icone: <Search size={22} />, cor: "#f97316", titulo: "Pets perdidos" },
-  { href: "/denuncia", icone: <ShieldAlert size={22} />, cor: "#d92d3a", titulo: "Pet Denúncia" },
-  { href: "/guia", icone: <MapPin size={22} />, cor: "#0284c7", titulo: "Guia Pet" },
-];
-function Atalhos() {
-  return (
-    <div className="pg-atalhos">
-      {ATALHOS.map((a) => <Link key={a.titulo} href={a.href} style={{ ["--c" as any]: a.cor }}><b>{a.titulo}</b><span>{a.icone}</span></Link>)}
-    </div>
-  );
-}
-export function HomeLateral({ config }: P) {
-  return (
-    <>
-      <div className="container pg-lat" id="inicio">
-        <section className="pg-lat-boasvindas">
-          <div>
-            <span className="eyebrow">Olá! Como está o seu pet hoje?</span>
-            <h1>O passaporte de saúde <span className="g">do seu pet.</span></h1>
-            <p>Vacinas, QR Code para a clínica, remédios e a família do pet — grátis para 1 pet.</p>
-            <div className="pg-lojas" id="baixar"><Lojas config={config} /></div>
-          </div>
-          <CelularApp className="pg-cel-pequeno" />
-        </section>
-        <Atalhos />
-      </div>
-      <BlocoModulos soft={false} />
-      <Veterinarios />
-      <ComoFunciona soft />
-      <Denuncia />
-      <Fim config={config} />
-    </>
-  );
-}
-
-// ═══ TELA DIVIDIDA — o lado que rola (o celular e a chamada ficam no painel da moldura) ═════════════════════════════
-export function HomeDividida({ config }: P) {
-  return (
-    <>
-      <section className="section" id="inicio">
-        <div className="container">
-          <div className="section-head"><div><div className="eyebrow">Comece por aqui</div><h2>O que você <span className="destaque">procura?</span></h2></div></div>
-          <Atalhos />
-        </div>
-      </section>
-      <Recursos titulo={false} />
-      <BlocoModulos />
-      <Veterinarios />
-      <ComoFunciona soft />
-      <Denuncia />
-      <Baixar config={config} />
-      <Fim config={config} />
-    </>
-  );
-}
-
-// ═══ MOSAICO — blocos de tamanhos diferentes ═════════════════════════════════════════════════════════════════════════
-export function HomeMosaico({ config }: P) {
-  return (
-    <>
-      <div className="container pg-mos" id="inicio">
-        <Link href="#baixar" className="pg-mos-b pg-mos-app">
-          <div><span className="eyebrow">Grátis para 1 pet</span><h1>O passaporte de saúde <span className="g">do seu pet.</span></h1><span className="pg-mos-seta">Baixar o app <ChevronRight size={18} /></span></div>
-          <CelularApp className="pg-cel-pequeno" />
-        </Link>
-        <Link href="#veterinarios" className="pg-mos-b pg-mos-qr"><QrCode size={30} /><b>QR Code</b><span>A carteira abre no celular do veterinário.</span></Link>
-        <Link href="#como-funciona" className="pg-mos-b pg-mos-vac"><Syringe size={30} /><b>Vacinas em dia</b><span>Aviso antes de cada dose.</span></Link>
-        <Link href="/perdidos" className="pg-mos-b pg-mos-img" style={{ ["--img" as any]: "url('/images/secoes/perdidos.jpg')" }}><div><small>Grátis para todos</small><b>Pets perdidos</b></div></Link>
-        <Link href="/denuncia" className="pg-mos-b pg-mos-img pg-mos-largo" style={{ ["--img" as any]: "url('/images/secoes/denuncia.jpg')" }}><div><small>Anônimo</small><b>Pet Denúncia — sua voz na proteção dos animais</b></div></Link>
-        <Link href="#modulos" className="pg-mos-b pg-mos-cor"><CalendarClock size={28} /><b>Módulos e preços</b><span>Pague só pelo que usar.</span></Link>
-        <Link href="/guia" className="pg-mos-b"><MapPin size={28} /><b>Guia Pet</b><span>Vets, pet shops e ONGs.</span></Link>
-        <Link href="/loja" className="pg-mos-b"><ShoppingBag size={28} /><b>Loja</b><span>Backup, Clube e serviços.</span></Link>
-        <Link href="/parceiro" className="pg-mos-b"><BookOpen size={28} /><b>Portal do Parceiro</b><span>Cobranças, cupons e repasses.</span></Link>
-      </div>
-      <BlocoModulos />
-      <Veterinarios />
-      <ComoFunciona soft />
-      <Denuncia />
       <Baixar config={config} />
       <Fim config={config} />
     </>

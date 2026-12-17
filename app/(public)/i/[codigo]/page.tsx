@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { lerConfigSite } from "@/lib/site";
 import { normalizarCodigoParceiro } from "@/lib/compartilhado/indicacoes";
+import CabecalhoPagina from "@/components/site/CabecalhoPagina";
 
 // PROGRAMA DE INDICAÇÃO (12/11/2026): link do parceiro (pet shop, clínica, influenciador) — `/i/<CÓDIGO>`. Mostra o código para
 // usar no cadastro do app (dias extras grátis) e os links das lojas. Não lê nada do parceiro no banco (comissão e Pix não
@@ -15,13 +16,7 @@ export default async function IndicacaoPage({ params }: { params: Promise<{ codi
   const play = config.googlePlay, store = config.appStore;
   return (
     <>
-      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/indicacao.jpg')" }}>
-        <div className="container">
-          <span className="eyebrow">Indicação</span>
-          <h1>Você ganhou dias extras no PetGo360</h1>
-          <p>O passaporte de saúde do seu pet no celular: carteira de vacinação, lembretes, QR Code para o veterinário e pets perdidos. Baixe o app e use o código no cadastro.</p>
-        </div>
-      </section>
+      <CabecalhoPagina secao="indicacao" />
       <section className="section pagina-corpo" style={{ paddingTop: 36 }}>
         <div className="container">
           <div className="cta">

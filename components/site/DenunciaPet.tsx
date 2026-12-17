@@ -4,7 +4,8 @@
 // Grava em `denuncias_pet` SEM nenhum dado de quem denuncia (só o protocolo volta). Estado e município são obrigatórios: é por
 // eles que a central encaminha ao órgão competente. Quem pode usar é decisão da plataforma (painel: livre ou só assinantes) —
 // "só assinantes" esconde o formulário e indica o app. Regras em lib/compartilhado/denunciaPet.ts (cópia do painel).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { registrarEvento } from "@/lib/audiencia";
 import Link from "next/link";
 import ConversaDenunciante from "@/components/site/ConversaDenunciante";
 import { Camera, MapPin, Search, ShieldAlert, X } from "lucide-react";
@@ -72,7 +73,12 @@ function Formulario() {
   useEffect(() => { if (!d.uf) { setPucs([]); return; } filtrarOnce(COLECOES_DENUNCIA.orgaos, "uf", d.uf).then(setPucs).catch(() => setPucs([])); }, [d.uf]);
   const regiao = useMemo(() => (d.uf && d.municipio.trim().length >= 2 ? pucsDaRegiao(pucs, d.uf, d.municipio) : { orgaos: [], ongs: [] }), [pucs, d.uf, d.municipio]);
   useEffect(() => { const ok = new Set([...regiao.orgaos, ...regiao.ongs].map((x) => String(x.id))); setDestinos((l) => l.filter((x) => ok.has(x))); }, [regiao]);
-  const campo = (k: keyof typeof vazio) => ({ value: d[k], onChange: (e: any) => setD({ ...d, [k]: e.target.value }) });
+  // audiência (/admin → Painel): conta 1 "denúncia iniciada" no 1º campo preenchido — só a CONTAGEM, nada de quem denuncia
+  const contouInicio = useRef(false);
+  const campo = (k: keyof typeof vazio) => ({ value: d[k], onChange: (e: any) => {
+    if (!contouInicio.current) { contouInicio.current = true; registrarEvento("denunciaIniciada"); }
+    setD({ ...d, [k]: e.target.value });
+  } });
 
   const subir = async (f: File | undefined) => {
     if (!f) return;
@@ -98,6 +104,7 @@ function Formulario() {
       await gravarComId(COLECOES_DENUNCIA.denuncias, `site_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, { ...den, chave_origem: chaveNavegador() });
       guardarProtocolo(den.protocolo);
       setProtocolo(den.protocolo);
+      registrarEvento("denunciaConcluida");
     } catch (e: any) { setErro(e?.message || "Não foi possível enviar. Tente de novo."); } finally { setSalvando(false); }
   };
 

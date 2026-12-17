@@ -27,10 +27,22 @@ parceiros, clube, pagamento) foi REMOVIDO: o produto atual virou o PetVet
 
 ## Funções comuns dos sites (11/11/2026, padrão p2pcorp)
 - `/admin` = kit do monorepo (`python scripts/copiar-admin-site.py petgo`; NÃO editar `lib/admin/*` nem
-  `components/admin/*` aqui, menos `lib/admin/site.tsx`). Login = `usuarios` do tenant (adm.petgo360 /
+  `components/admin/*` aqui, menos `lib/admin/site.tsx` e as telas DO SITE `components/admin/{PainelPetgo,Relatorios,Carga}.tsx`). Login = `usuarios` do tenant (adm.petgo360 /
   petgo360@p2pcorp.com.br). Cadastros com as MESMAS coleções do admsite360: `configuracoes_site` (tema, contatos,
   redes, links das lojas, SEO, chat, formulário), `paginas_site` (o `/[slug]` também lê a antiga `paginas`),
   `perguntas_frequentes`, `avisos_site`, `leads_site` (Interessados), Usuários e Grupos.
+- **/admin IGUAL AO DO PORTAL 181 (dono, 16–17/12/2026)**: Configuração do site em ABAS (kit vitrine — `lib/admin/configSite.ts`:
+  identidade, tema, página inicial com textos PT·EN·ES e fundo, PÁGINAS fixas com cabeçalho/fundo — guia, loja, perdidos, denúncia,
+  ponto, indicação e as do /admin —, app, redes, SEO, chat, MENU com marcar/ordenar e página de abertura; botão "Restaurar o modelo
+  padrão"), Páginas com chamada/resumo/fundo e CAMPANHA (abre o site no período), Relatórios (audiência 24 h/7/30 dias, conteúdo,
+  interessados por tipo/situação/mês), Carga de dados de teste (`_cargaTeste`, sem tocar nos textos legais) e a AUDIÊNCIA no Painel
+  (`lib/audiencia.ts` + `components/public/AudienciaTracker.tsx`: `audienciaSessoes`/`audienciaContadores`, só contagens; funil da
+  Pet Denúncia iniciada/registrada). Permissões novas `menu.site.relatorios` e `menu.site.carga`.
+- **LAYOUTS = 9 do kit vitrine + 3 do PetGo** (dono, 16/12/2026): `lib/layoutsHome.ts` (`LAYOUTS_PETGO`: App em destaque, Serviços,
+  Comunidade — topo de sempre, página em `components/home/LayoutsPetgo.tsx`). Clássico = a página de sempre (`HomeClassico`, topo
+  ligado à Configuração → Página inicial). Moldura = `components/MolduraSite.tsx` (kit), adaptador `lib/vitrineSite.ts`, menu do topo
+  `lib/menuSite.ts`, cabeçalhos `components/site/CabecalhoPagina.tsx`. Imagem PADRÃO do topo = o cão com o gato do antigo PetHub360
+  (`public/images/hero-bg.jpg`, dono 17/12/2026); "Baixar o app" e o cartão Vacinas/QR/PDF em degradê LARANJA.
 - Público: `lib/site.ts` (servidor + regras) e `lib/siteAoVivo.ts` (hooks do navegador); `components/site/`
   Avisos (faixa/janela), Perguntas, Contato (→ leads_site) e ChatSite.
 - Chat = MOTOR do WhatsApp (`python scripts/copiar-chat-site.py petgo` → `components/chat/`), ligado por

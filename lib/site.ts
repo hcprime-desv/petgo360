@@ -2,13 +2,19 @@
 // configuracoes_site, paginas_site, perguntas_frequentes, avisos_site, leads_site.
 // Servidor: leitura a cada acesso (SEO). No navegador, lib/siteAoVivo.ts escuta ao vivo (editou no /admin, muda na tela).
 import { criarComIdSequencial, getAllOnce } from "@/lib/firebase/gen";
+import type { Fundo } from "@/lib/admin/tipos";
+import type { PaginasFixas } from "@/lib/vitrine/vitrine";
 
 export type ConfigSite = {
   nomeSite: string; slogan: string; tema: "escuro" | "claro" | "automatico"; temaBotao: boolean;
   googlePlay: string; appStore: string; email: string; telefone: string; whatsapp: string;
   redes: { rede: string; url: string }[]; textoRodape: string; seoTitulo: string; seoDescricao: string;
   chatAtivo: boolean; chatTitulo: string; contatoAtivo: boolean; contatoAssuntos: string[];
+  /** kit vitrine (/admin → Modelos e fontes e Configuração do site): layout, fundo do topo, cabeçalhos, abertura e o menu */
+  layoutHome: string; fundoTopo?: Fundo; paginasFixas: PaginasFixas; paginaInicial: string; menuItens: unknown;
 };
+/** Página do /admin (paginas_site) publicada — para o cabeçalho, o menu e as CAMPANHAS (abrem o site no período). */
+export type PaginaSite = { slug: string; titulo: string; resumo: string; chamada: string; fundo?: Fundo; campanha: boolean; campanhaDe: number | null; campanhaAte: number | null };
 export type Aviso = { id: string; titulo: string; tipo: "faixa" | "modal"; mensagem: string; imagem: string; linkTexto: string; linkUrl: string; ordem: number; versao: number };
 export type Pergunta = { id: string; pergunta: string; resposta: string; categoria: string; ordem: number };
 
@@ -33,7 +39,21 @@ export function mapearConfig(lista: any[]): ConfigSite {
     seoTitulo: txt(x.seo_titulo), seoDescricao: txt(x.seo_descricao),
     chatAtivo: x.chat_ativo !== false, chatTitulo: txt(x.chat_titulo, "Fale com o PetGo360"),
     contatoAtivo: x.contato_ativo !== false, contatoAssuntos: assuntos.length ? assuntos : ASSUNTOS_PADRAO,
+    layoutHome: txt(x.layout_home), fundoTopo: x.fundo_topo && typeof x.fundo_topo === "object" ? x.fundo_topo : undefined,
+    paginasFixas: x.paginas_fixas && typeof x.paginas_fixas === "object" ? x.paginas_fixas : {}, paginaInicial: txt(x.pagina_inicial), menuItens: x.menu_itens ?? [],
   };
+}
+
+export const mapearPaginas = (docs: any[]): PaginaSite[] => docs.filter((d) => publicado(d) && d.slug)
+  .map((d) => ({
+    slug: String(d.slug), titulo: txt(d.titulo), resumo: txt(d.resumo), chamada: txt(d.chamada), fundo: d.fundo && typeof d.fundo === "object" ? d.fundo : undefined,
+    campanha: d.campanha === true, campanhaDe: ms(d.campanha_de), campanhaAte: ms(d.campanha_ate), ordem: Number(d.ordem) || 0,
+  }))
+  .sort(porOrdem);
+
+/** Servidor: páginas publicadas (sem banco, nenhuma). */
+export async function lerPaginas(): Promise<PaginaSite[]> {
+  try { return mapearPaginas(await getAllOnce("paginas_site")); } catch { return []; }
 }
 
 export function mapearAvisos(docs: any[]): Aviso[] {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import GuiaPet from "@/components/site/GuiaPet";
+import CabecalhoPagina from "@/components/site/CabecalhoPagina";
 
 export const metadata: Metadata = {
   title: "Guia Pet — veterinários, pet shops, banho e tosa perto de você",
@@ -9,13 +10,7 @@ export const metadata: Metadata = {
 export default function GuiaPage() {
   return (
     <>
-      <section className="pagina-cab com-imagem" style={{ ["--cab-img" as any]: "url('/images/secoes/guia.jpg')" }}>
-        <div className="container">
-          <span className="eyebrow">Grátis · perto de você</span>
-          <h1>Guia Pet</h1>
-          <p>Tudo do mundo animal num mapa: veterinário, hospital 24 h, pet shop, banho e tosa, hotel e creche, adestrador, farmácia veterinária e ONGs. Clique num lugar para ver o trajeto, o telefone e o horário.</p>
-        </div>
-      </section>
+      <CabecalhoPagina secao="guia" />
       <section className="section pagina-corpo" style={{ paddingTop: 36 }}>
         <div className="container">
           <GuiaPet />

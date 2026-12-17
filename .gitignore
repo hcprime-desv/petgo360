@@ -28,3 +28,6 @@ token_git.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# build de conferência sem derrubar o next dev (NEXT_DIST_DIR=.next-build)
+/.next-build/

@@ -209,5 +209,6 @@ export default function Cadastro({ def }: { def: Def }) {
 // Usado pela rota /admin/[cadastro] (a definição tem funções: fica no cliente).
 export function CadastroRota({ id }: { id: string }) {
   const def = SITE_ADMIN.cadastros.find((c) => c.id === id);
+  if (def?.tela) { const Tela = def.tela; return <Tela def={def} />; }
   return def ? <Cadastro def={def} /> : <div className="card adm-vazio">Tela não encontrada.</div>;
 }

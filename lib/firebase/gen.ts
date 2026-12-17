@@ -11,6 +11,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   onSnapshot,
   query,
   runTransaction,
@@ -133,4 +134,11 @@ export function formatBytes(bytes: number): string {
 // Grava com id escolhido (ex.: ocorrência de pet perdido + o contato dela com o MESMO id).
 export async function gravarComId(colecao: string, id: string, dados: Record<string, any>): Promise<void> {
   await setDoc(doc(tenantColRef(colecao), id), gravar(dados));
+}
+
+// Contadores (audiência do site — lib/audiencia.ts): soma atômica nos campos, cria o documento se não existir.
+export async function incrementarCampos(colecao: string, id: string, campos: Record<string, number>, extras: Record<string, any> = {}): Promise<void> {
+  const dados: Record<string, any> = gravar({ ...extras });
+  for (const [campo, valor] of Object.entries(campos)) dados[campo] = increment(valor);
+  await setDoc(doc(tenantColRef(colecao), id), dados, { merge: true });
 }

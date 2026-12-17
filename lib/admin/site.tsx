@@ -1,16 +1,23 @@
 // /admin do site PetGo360: marca, menu, perfis e cadastros (o resto vem do kit do monorepo — scripts/copiar-admin-site.py).
 // As MESMAS coleções e permissões (menu.site.*) do admsite360: o conteúdo pode ser editado aqui ou lá (as duas opções).
 // Módulos e preços do app NÃO são do site: vêm ao vivo do catálogo `modulos_app` do painel PetGo360.
-import { BookOpen, Gauge, HelpCircle, Inbox, Megaphone, Palette, Settings, UserCog, Users } from "lucide-react";
+// Como o /admin do Portal 181 (dono, 16/12/2026): Configuração do site em ABAS (kit vitrine), Relatórios, Carga de dados de teste
+// e a AUDIÊNCIA no Painel (components/admin/{PainelPetgo,Relatorios,Carga}.tsx — telas do site).
+import { BarChart3, BookOpen, Database, Gauge, HelpCircle, Inbox, Megaphone, Palette, Settings, UserCog, Users } from "lucide-react";
 import { cadastrosNucleo, PERMISSAO_GRUPOS, PERMISSAO_PAINEL, PERMISSAO_USUARIOS } from "./nucleo";
 import type { Cadastro, Campo, Opcao, SiteAdmin } from "./tipos";
+import ConfiguracaoSite from "@/components/vitrine/ConfiguracaoSite";
+import { PainelAudiencia } from "@/components/admin/PainelPetgo";
 
 const P = {
   configuracao: "menu.site.configuracao", paginas: "menu.site.paginas", faq: "menu.site.faq", avisos: "menu.site.avisos", leads: "menu.site.leads",
+  relatorios: "menu.site.relatorios", carga: "menu.site.carga",
 };
+/** Permissões das telas próprias do site (Relatórios, Carga de dados de teste). */
+export const PERMISSOES_SITE = P;
 const PERMISSOES: Record<string, string> = {
   [PERMISSAO_PAINEL]: "Painel", [P.configuracao]: "Configuração do site", [P.paginas]: "Páginas", [P.faq]: "Perguntas frequentes",
-  [P.avisos]: "Avisos", [P.leads]: "Interessados", [PERMISSAO_USUARIOS]: "Usuários", [PERMISSAO_GRUPOS]: "Grupos de permissões",
+  [P.avisos]: "Avisos", [P.leads]: "Interessados", [P.relatorios]: "Relatórios", [P.carga]: "Carga de dados de teste", [PERMISSAO_USUARIOS]: "Usuários", [PERMISSAO_GRUPOS]: "Grupos de permissões",
 };
 const CONTEUDO = [PERMISSAO_PAINEL, P.paginas, P.faq, P.avisos];
 const PERFIS: Opcao[] = [
@@ -30,6 +37,7 @@ const CADASTROS: Cadastro[] = [
   {
     id: "configuracao", titulo: "Configuração do site", singular: "configuração", colecao: "configuracoes_site", permissao: P.configuracao, rotulo: "nome_site", unico: true,
     descricao: "Tema, contatos, redes, lojas do app, SEO e o chat do site.",
+    tela: ConfiguracaoSite, // em ABAS (kit vitrine): abas, páginas fixas e menu em lib/admin/configSite.ts
     campos: [
       { nome: "nome_site", rotulo: "Nome do site", tipo: "texto", obrigatorio: true, padrao: "PetGo360", largura: 2 }, { nome: "slogan", rotulo: "Slogan", tipo: "texto" },
       { nome: "url_site", rotulo: "Endereço do site (usado no QR do app)", tipo: "texto", largura: 2 }, status(STATUS_CAD, "ativo"),
@@ -53,10 +61,14 @@ const CADASTROS: Cadastro[] = [
       { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true, largura: 2 },
       { nome: "slug", rotulo: "Endereço (slug)", tipo: "texto", obrigatorio: true, dica: "Só letras minúsculas, números e hífen." },
       status(STATUS_PUB, "rascunho"), ORDEM,
+      { nome: "chamada", rotulo: "Chamada (texto pequeno acima do título)", tipo: "texto", largura: 2 }, { nome: "resumo", rotulo: "Resumo (abaixo do título)", tipo: "textarea", largura: 3 },
+      { nome: "fundo", rotulo: "Fundo do cabeçalho (padrão = o de Configuração → Páginas)", tipo: "fundo", largura: 3 },
+      { nome: "campanha", rotulo: "Campanha: esta página ABRE o site durante o período", tipo: "check", largura: 3, dica: "Ex.: campanha de vacinação. Fora do período (ou despublicada), volta a página de abertura." },
+      { nome: "campanha_de", rotulo: "Campanha: início (vazio = já)", tipo: "datahora" }, { nome: "campanha_ate", rotulo: "Campanha: fim (vazio = sem fim)", tipo: "datahora" },
       { nome: "seo_descricao", rotulo: "Descrição para o Google (até 160)", tipo: "texto", largura: 3 },
       { nome: "conteudo", rotulo: "Conteúdo da página", tipo: "markdown", obrigatorio: true },
     ],
-    colunas: [{ campo: "titulo", rotulo: "Título" }, { campo: "slug", rotulo: "Endereço" }, { campo: "status", rotulo: "Status", tipo: "selo" }],
+    colunas: [{ campo: "titulo", rotulo: "Título" }, { campo: "slug", rotulo: "Endereço" }, { campo: "campanha", rotulo: "Campanha", tipo: "check" }, { campo: "status", rotulo: "Status", tipo: "selo" }],
   },
   {
     id: "faq", titulo: "Perguntas frequentes", singular: "pergunta", colecao: "perguntas_frequentes", permissao: P.faq, rotulo: "pergunta", ordenar: porOrdem,
@@ -102,10 +114,11 @@ export const SITE_ADMIN: SiteAdmin = {
   chaveSessao: "admin-petgo360",
   modulo: "site",
   permissoes: PERMISSOES,
-  perfis: { administrador: "*", editor: CONTEUDO, comercial: [PERMISSAO_PAINEL, P.leads], atendimento: [PERMISSAO_PAINEL], auditoria: [PERMISSAO_PAINEL, P.leads] },
+  perfis: { administrador: "*", editor: [...CONTEUDO, P.relatorios], comercial: [PERMISSAO_PAINEL, P.leads, P.relatorios], atendimento: [PERMISSAO_PAINEL], auditoria: [PERMISSAO_PAINEL, P.leads, P.relatorios] },
   menu: [
     { grupo: "Visão geral", itens: [
       { href: "/admin", rotulo: "Painel", permissao: PERMISSAO_PAINEL, icone: <Gauge size={18} /> },
+      { href: "/admin/relatorios", rotulo: "Relatórios", permissao: P.relatorios, icone: <BarChart3 size={18} /> },
       { href: "/admin/interessados", rotulo: "Interessados", permissao: P.leads, icone: <Inbox size={18} /> },
     ] },
     { grupo: "Conteúdo", itens: [
@@ -118,9 +131,11 @@ export const SITE_ADMIN: SiteAdmin = {
       { href: "/admin/modelos", rotulo: "Modelos e fontes", permissao: P.configuracao, icone: <Palette size={18} /> },
       { href: "/admin/usuarios", rotulo: "Usuários", permissao: PERMISSAO_USUARIOS, icone: <Users size={18} /> },
       { href: "/admin/grupos", rotulo: "Grupos de permissões", permissao: PERMISSAO_GRUPOS, icone: <UserCog size={18} /> },
+      { href: "/admin/carga", rotulo: "Carga de dados de teste", permissao: P.carga, icone: <Database size={18} /> },
     ] },
   ],
   cadastros: [...CADASTROS, ...cadastrosNucleo(PERMISSOES, PERFIS)],
+  PainelExtra: PainelAudiencia,
 };
 
 // permissão da aba Modelos e fontes (kit — components/admin/ModelosSite.tsx)
